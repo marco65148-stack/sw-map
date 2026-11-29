@@ -1,21 +1,6 @@
 {
- "updated": "2026-11-28T18:46+08:00",
+ "updated": "2026-11-29T18:47+08:00",
  "days": [
-  {
-   "date": "2026-11-28",
-   "events": [
-    {
-     "start": "",
-     "end": "",
-     "title": "大安區 仁慈里 陳麒中生日🎂麒衣",
-     "place": "",
-     "address": "",
-     "lat": null,
-     "lng": null,
-     "note": ""
-    }
-   ]
-  },
   {
    "date": "2026-11-29",
    "events": [
@@ -23,6 +8,16 @@
      "start": "",
      "end": "",
      "title": "大安區 光明里 張惠銓里長生日 建昌",
+     "place": "",
+     "address": "",
+     "lat": null,
+     "lng": null,
+     "note": ""
+    },
+    {
+     "start": "09:00",
+     "end": "10:00",
+     "title": "🔺聖文車掃謝票",
      "place": "",
      "address": "",
      "lat": null,
@@ -40,6 +35,16 @@
      "note": ""
     },
     {
+     "start": "14:00",
+     "end": "17:00",
+     "title": "🔺沈伯洋車掃謝票",
+     "place": "",
+     "address": "",
+     "lat": null,
+     "lng": null,
+     "note": ""
+    },
+    {
      "start": "18:00",
      "end": "20:00",
      "title": "A民炤里志義工餐會暨鄰長自強活動(晚餐行程)",
@@ -47,6 +52,41 @@
      "address": "新生南路一段50-1號B1",
      "lat": 25.041594,
      "lng": 121.532583,
+     "note": ""
+    },
+    {
+     "start": "19:00",
+     "end": "20:00",
+     "title": "長壽會餐敘",
+     "place": "忠順廟",
+     "address": "忠順廟",
+     "lat": null,
+     "lng": null,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "events": [
+    {
+     "start": "",
+     "end": "",
+     "title": "林文龍 書田開刀",
+     "place": "",
+     "address": "",
+     "lat": null,
+     "lng": null,
+     "note": ""
+    },
+    {
+     "start": "18:00",
+     "end": "19:00",
+     "title": "A興光里巡守隊及環保志工餐會",
+     "place": "靚點餐廳",
+     "address": "靚點餐廳",
+     "lat": null,
+     "lng": null,
      "note": ""
     }
    ]

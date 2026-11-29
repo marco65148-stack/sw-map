@@ -21,6 +21,7 @@
 .swv-pop .miss{color:#6b7280;font-weight:800}
 #lg.swv-lg{font-size:12px;line-height:1.4}
 #lg.swv-lg .swv-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;border:1px solid #0002;margin:4px 0 2px}
+#lg.swv-lg .swv-bar i{flex:1;display:block}
 #lg.swv-lg .swv-ax{display:flex;justify-content:space-between;font-size:10px;opacity:.8}
 #lg.swv-lg .swv-row{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
 #fab-wrap{margin-top:4px}

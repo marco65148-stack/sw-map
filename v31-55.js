@@ -19,7 +19,7 @@ function draw(){const m=window.__map;for(const c in CATS){const g=LY[c];g.clearL
  list();sync()}
 function sync(){const m=window.__map;for(const c in CATS){const on=m.hasLayer(LY[c]);const cb=document.getElementById('poiOn-'+c);if(cb)cb.checked=on}}
 function hm(t){if(!t)return 1e9;const[a,b]=t.split(':').map(Number);return a*60+b}
-function list(){const el=document.getElementById('poiL');if(!el)return;const f=document.getElementById('poiCat').value;const now=hm((document.getElementById('f0')||{}).value||'');
+function list(){const el=document.getElementById('poiL');if(!el)return;const f=document.getElementById('poiCat').value;const now=hm((document.getElementById('f0')||{}).value||new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())); /* v64：#f0 時間欄已移除，改用現在（臺北）時間 */
  let a=all().filter(x=>f==='timed'?!!x.time:x.cat===f);
  a.sort((p,q)=>((p.date||'')+String(hm(p.time)).padStart(5,'0')).localeCompare((q.date||'')+String(hm(q.time)).padStart(5,'0'))||p.name.localeCompare(q.name,'zh-Hant'));
  let nx=false;el.innerHTML=a.length?a.map(x=>{let cl='';if(f==='timed'&&now<1e9&&x.time){if(hm(x.time)<now)cl='past';else if(!nx){cl='next';nx=true}}
@@ -60,7 +60,7 @@ function init(m){st=seed();
  <div class="row"><label>清單 <select id="poiCat"><option value="timed">⏱ 有到訪時間（依時間）</option><option value="cv">📌 拜票點</option></select></label></div>
  <div id="poiL"></div>
  <div class="row" style="margin-top:10px"><button type="button" id="poiExp">⬇️ 匯出</button><button type="button" id="poiImpB">⬆️ 匯入</button><input type="file" id="poiImp" accept="application/json,.json" hidden><button type="button" id="poiRst">↺ 還原預設</button></div>
- <small style="opacity:.7">資料只存在這台裝置的這個瀏覽器（重開仍在；換手機／換瀏覽器或清除網站資料就看不到）。要搬到別台請用「匯出／匯入」。「選時間」會標出已過（淡）與下一站（紅）。</small></div>
+ <small style="opacity:.7">資料只存在這台裝置的這個瀏覽器（重開仍在；換手機／換瀏覽器或清除網站資料就看不到）。要搬到別台請用「匯出／匯入」。「有到訪時間」清單會依現在時間標出已過（淡）與下一站（紅）。</small></div>
  <div id="poiHint" class="glass"></div><div id="poiF"></div>`);
  const P=document.getElementById('poi');document.getElementById('bpoi').onclick=()=>{P.classList.toggle('on');list()};document.getElementById('poiX').onclick=()=>P.classList.remove('on');
  for(const c in CATS)document.getElementById('poiOn-'+c).onchange=e=>{e.target.checked?LY[c].addTo(m):m.removeLayer(LY[c]);st.on[c]=e.target.checked;save()};

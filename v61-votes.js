@@ -1,7 +1,8 @@
 /* v61：陳聖文 2022／2026 各里得票融入地圖。
-   預設里底色＝2026 得票率；賴清德 2024 熱圖可選。
+   預設里底色＝2026 得票率。
    聖文 ABC 可切換：舊名單／2022 得票率／2026 得票率。
-   投票率只在彈窗。地圖不放全選區排名與「當選」。 */
+   投票率只在彈窗。地圖不放全選區排名與「當選」。
+   v64：拿掉 2024 總統得票率熱圖選項與彈窗中的總統得票率／分級；舊網址 fb=heat 回退為 sw26。 */
 (function () {
   const $ = (id) => document.getElementById(id);
   const ac = { A: "#d62728", B: "#ff7f0e", C: "#1f77b4" };
@@ -160,13 +161,10 @@
   }
 
   function popAll(p) {
-    const lai =
-      "<b>" + p.d + "區 " + p.li + "</b><br>賴清德得票率：" +
-      (p.share == null ? "無資料" : p.share + "%") +
-      (p.share == null ? "" : " (" + p.lai + "/" + p.valid + "，區內第" + p.rank + ")") +
-      (p.laiAbc ? "<br>賴 ABC：" + p.laiAbc + "（依 2024 得票率名次，切點比照聖文名單）" : "") +
+    const head =
+      "<b>" + p.d + "區 " + p.li + "</b>" +
       "<br>聖文 ABC（名單）：" + (p.abc ? p.abc + "（第" + p.abcrank + "）" : "名單無此里");
-    return lai + swSection(p);
+    return head + swSection(p);
   }
 
   function bindPops(layer) {
@@ -240,16 +238,12 @@
     }
   }
 
+  const TIP = "里心標籤：聖文 ABC（可切換舊名單／2022／2026 得票率 ABC）。";
   function setLegend(mode) {
     const title = document.querySelector(".sec.lg > b");
     const lg = $("lg");
     const tip = $("abctip");
     if (!lg) return;
-    if (!SWV.origLg) {
-      SWV.origLg = lg.innerHTML;
-      SWV.origTitle = title ? title.textContent : "";
-      SWV.origTip = tip ? tip.innerHTML : "";
-    }
     if (mode === "sw22" || mode === "sw26") {
       const yr = mode === "sw22" ? "2022" : "2026";
       if (title) title.textContent = "陳聖文 " + yr + " 得票率（里）";
@@ -262,7 +256,7 @@
           return '<span><i style="display:inline-block;width:10px;height:10px;background:' + ramp.colors[i] + ";margin-right:4px;vertical-align:middle;border:1px solid #0002\"></i>" + lb + "</span>";
         }).join("") + "</div>" +
         '<div style="font-size:11px;opacity:.8;margin-top:4px">兩屆共用同一把尺（約 1.43%–12.61%）。得票率＝得票÷有效票。</div>';
-      if (tip) tip.textContent = "里心標籤：上行聖文 ABC（可切換舊名單／2022／2026 得票率 ABC），下行賴 ABC（不上色）。";
+      if (tip) tip.textContent = TIP;
     } else if (mode === "swd") {
       if (title) title.textContent = "陳聖文 2022→2026 得票率升降（里）";
       const d = SWV.meta.deltaRamp;
@@ -284,11 +278,20 @@
         "</div>" +
         '<div style="font-size:11px;opacity:.8;margin-top:4px">升紅 #D32F2F、降綠 #2E7D32；依未四捨五入百分點。兩位顯示相同仍可能是下降（例如群英里）。</div>';
       if (tip) tip.textContent = "放大（約 15 級以上）時，聖文 ABC 旁顯示升降箭頭。縮小時只看色塊，避免雜亂。";
+    } else if (mode === "abc") {
+      if (title) title.textContent = "聖文 ABC（里）";
+      lg.classList.add("swv-lg");
+      lg.innerHTML =
+        '<div class="swv-row">' + ["A", "B", "C"].map(function (k) {
+          return '<span><i style="display:inline-block;width:10px;height:10px;background:' + ac[k] + ';margin-right:4px;vertical-align:middle;border:1px solid #0002"></i>' + k + "</span>";
+        }).join("") + "</div>" +
+        '<div style="font-size:11px;opacity:.8;margin-top:4px">依「聖文 ABC 來源」切換（舊名單／2022／2026 得票率 ABC）。</div>';
+      if (tip) tip.textContent = TIP;
     } else {
+      if (title) title.textContent = "里底色：無";
       lg.classList.remove("swv-lg");
-      lg.innerHTML = SWV.origLg;
-      if (title) title.textContent = SWV.origTitle || "賴清德 2024 得票率（里）";
-      if (tip) tip.innerHTML = SWV.origTip;
+      lg.innerHTML = "";
+      if (tip) tip.textContent = TIP;
     }
   }
 
@@ -300,10 +303,12 @@
 
   function boot() {
     const q = new URLSearchParams(location.search);
-    const urlFb = q.get("fb");
+    let urlFb = q.get("fb");
     const urlFab = q.get("fab");
+    /* v64：已無 2024 總統得票率熱圖；舊分享網址 fb=heat 安全回退到陳聖文 2026 得票率 */
+    if (urlFb === "heat") urlFb = "sw26";
 
-    /* 先拿掉預設的賴清德熱圖，避免在得票資料載入前閃一下（除非網址明確指定 heat／abc／none） */
+    /* 得票資料載入前先拿掉 ABC 色塊（除非網址明確指定 abc／none） */
     if (!urlFb || SW_MODES[urlFb]) {
       try { map.removeLayer(vote); } catch (e) {}
       try { map.removeLayer(abc); } catch (e) {}
@@ -323,7 +328,6 @@
         '<option value="sw26">陳聖文 2026 得票率</option>' +
         '<option value="sw22">陳聖文 2022 得票率</option>' +
         '<option value="swd">陳聖文 2022→2026 升降</option>' +
-        '<option value="heat">賴清德 2024 得票率</option>' +
         '<option value="abc">聖文 ABC</option>' +
         '<option value="none">無</option>';
       fb.value = "sw26";
@@ -443,12 +447,11 @@
 
     origBase = window.base;
     window.base = function (v) {
+      if (v === "heat") v = "sw26"; /* v64：熱圖已移除，回退 */
       if (SWV.fill) map.removeLayer(SWV.fill);
       map.removeLayer(vote);
       map.removeLayer(abc);
-      if (v === "heat") {
-        vote.addTo(map).bringToBack();
-      } else if (v === "abc") {
+      if (v === "abc") {
         refreshAbcStyle();
         abc.addTo(map).bringToBack();
       } else if (SW_MODES[v]) {
@@ -503,7 +506,7 @@
 
     /* 套用預設或網址指定 */
     let want = "sw26";
-    if (urlFb === "heat" || urlFb === "abc" || urlFb === "none" || SW_MODES[urlFb]) want = urlFb;
+    if (urlFb === "abc" || urlFb === "none" || SW_MODES[urlFb]) want = urlFb;
     if (SW_MODES[want] && matched < 96) want = "none";
     window.base(want);
 

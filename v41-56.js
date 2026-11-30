@@ -51,7 +51,7 @@ function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHe
 let oriOn=false;function listenOri(){if(oriOn)return;oriOn=true;if('ondeviceorientationabsolute' in window)addEventListener('deviceorientationabsolute',onOri);else addEventListener('deviceorientation',onOri)}
 HU.askOri=function(){try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission=='function'){DeviceOrientationEvent.requestPermission().then(s=>{HU.oriPerm=s;if(s=='granted')listenOri()}).catch(e=>{HU.oriPerm='error'})}else if(window.DeviceOrientationEvent){HU.oriPerm='n/a';listenOri()}}catch(e){}};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#bnorth'))HU.askOri()},true);
-/* ---- 垃圾車模式的「我的位置」：持續定位＋跟隨＋行進方向朝上 ---- */
+/* ---- 「我的位置」（#bloc）：持續定位＋跟隨＋行進方向朝上 ---- */
 const T={on:false,id:null};window.__trk=T;
 T.toggle=function(){HU.askOri();const b=$('bloc');if(!navigator.geolocation){(window.__swToast||alert)('📍 這個瀏覽器不支援定位，可改用上方搜尋找地點');return}
  if(T.on&&!HU.follow){HU.follow=true;b.classList.remove('paused');b.classList.add('on');if(HU.last)HU.followTo(HU.last);sync();return}

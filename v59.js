@@ -1,12 +1,11 @@
-/* v59：里心標籤改為兩行——上行聖文 ABC（維持原顏色），下行賴 ABC（中性文字、不上色）；
-   整組以既有里心點置中。賴 ABC 依 2024 得票率區內名次，A／B／C 人數比照聖文名單。
-   不改里填色（得票率熱圖／聖文色塊）。保留 v58 全部功能。 */
+/* v59：里心標籤自檢工具（只讀，不改畫面）。
+   v64：里心標籤只剩「里名＋聖文 ABC」一行（原本的第二行分級已移除），整組仍以既有里心點置中。
+   提供 window.__v59.labels()／overlaps() 檢查標籤內容、顏色、位置與重疊。 */
 (function () {
   window.__v59 = {
     ready: function () {
-      return !!(window.lbl && window.V && window.__laiCuts);
+      return !!(window.lbl && window.V);
     },
-    cuts: function () { return window.__laiCuts || null; },
     labels: function () {
       const src = window.lbl;
       if (!src || !src.getLayers) return [];
@@ -16,7 +15,6 @@
         const ll = m.getLatLng && m.getLatLng();
         const r = lb ? lb.getBoundingClientRect() : null;
         const sw = lb && lb.querySelector('.li-sw b');
-        const lai = lb && lb.querySelector('.li-lai b');
         const name = lb && lb.querySelector('.li-name');
         function col(node) {
           if (!node) return null;
@@ -29,8 +27,6 @@
           sw: sw ? sw.textContent : null,
           swClass: sw ? sw.className : null,
           swColor: col(sw),
-          lai: lai ? lai.textContent : null,
-          laiColor: col(lai),
           lat: ll && +ll.lat.toFixed(6),
           lng: ll && +ll.lng.toFixed(6),
           box: r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),

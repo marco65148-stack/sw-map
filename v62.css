@@ -1,0 +1,30 @@
+/* v62：版面遮擋與手機操作小修（不動資料、不動得票數字） */
+
+/* M1 手機圖層列：仍是橫向捲動，但右緣加淡出提示「後面還有」，捲到底才拿掉 */
+@media (max-width:760px){
+  #chips{
+    scroll-snap-type:x proximity;scroll-padding-left:5px;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);
+            mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);
+  }
+  #chips.v62-end{-webkit-mask-image:none;mask-image:none}
+  #chips button{scroll-snap-align:start;min-height:40px}
+}
+
+/* M2 底部徽章：手機避開面板把手（peek 58px）與右下 attribution；面板展開時移到面板上緣 */
+@media (max-width:700px){
+  #swv-disclaimer{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  body.pnl-open #swv-disclaimer{bottom:calc(72vh + 8px)}
+}
+/* M2 桌面：操作提示 #tip 抬高，不與徽章重疊（#tip 7 秒後會淡出） */
+@media (min-width:701px){
+  #tip{bottom:52px}
+}
+
+/* A2 鍵盤焦點可見 */
+#tools button:focus-visible,#chips button:focus-visible,#grab:focus-visible,#sheet .xb:focus-visible,#sq:focus-visible{
+  outline:3px solid #f59f00;outline-offset:2px
+}
+
+/* M4 彈窗／底部 sheet：ABC 兩段各自不斷行，窄螢幕時整段換行，不再把「（區內第53）」拆開 */
+.swv-pop .swv-nw{white-space:nowrap}

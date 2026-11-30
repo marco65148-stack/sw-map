@@ -155,7 +155,7 @@
       "2026：" + fmtPct(row.s26) + "%　" + fmtN(row.v26) + "／" + fmtN(row.e26) + " 有效票<br>" +
       "得票率 " + shareDeltaText(row) + "<br>" +
       "得票數 " + voteDeltaText(row) + "<br>" +
-      "2022 得票率 ABC：" + row.a22 + "（區內第" + row.k22 + "）　2026 得票率 ABC：" + row.a26 + "（區內第" + row.k26 + "）<br>" +
+      '<span class="swv-nw">2022 得票率 ABC：' + row.a22 + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + row.a26 + "（區內第" + row.k26 + "）</span><br>" +
       "投票率：2022 " + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow +
       '<small class="swv-dis">開票結果，以中選會公告為準</small></div>'
     );

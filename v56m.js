@@ -1,6 +1,6 @@
 /* v56m：手機優化小工具
    1) 畫面提示（取代 alert）＋定位失敗的友善說明
-   2) 所有「點位」彈窗自動補「🧭 導航」按鈕（Google Maps 路線）；已經有導航連結的（行程、里辦公處；v65 預設都不載入）不重複加 */
+   2) 所有「點位」彈窗自動補「🧭 導航」按鈕（Google Maps 路線）；已經有導航連結的（今明行程、里辦公處）不重複加 */
 (function(){
 let tt=null;
 window.__swToast=function(t,ms){let el=document.getElementById('swtoast');

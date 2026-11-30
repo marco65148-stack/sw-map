@@ -1,9 +1,7 @@
 /* v32-55：地圖上方一列圖層開關。v64 起只剩「📌 拜票點」（里辦公處、行程 chip 由 v53／v56 之後加入）。無 API key。 */
-/* v65：預設不載入。由 index.html 的 __EXTRA_LAYERS 載入器在 cv／lo／td 任一為 true 時載入；cv=false 時只建立空的 #chips 給 v53／v56 放按鈕，不需 v31-55。 */
 (function(){
-const XL=window.__EXTRA_LAYERS||{cv:true};
-const CH=XL.cv?[['cv','📌','拜票點']]:[];
-function go(){const m=window.__map;if(!m||(CH.length&&!window.__poi))return setTimeout(go,200);init(m)}
+const CH=[['cv','📌','拜票點']];
+function go(){const m=window.__map;if(!m||!window.__poi)return setTimeout(go,200);init(m)}
 function cvBuiltOn(){const f=document.getElementById('fcv');return f?f.checked:false}
 function state(c,m){const P=window.__poi.LY;
  if(c==='cv')return m.hasLayer(P.cv)||cvBuiltOn();

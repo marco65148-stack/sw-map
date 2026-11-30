@@ -26,9 +26,11 @@
   }
 
   /* M1 手機圖層列：捲到底時拿掉右緣淡出；點到的 chip 自動捲進可視範圍 */
+  /* v65：預設沒有 #chips（拜票／里辦／行程都關），等一陣子仍沒有就放棄，不再無限輪詢 */
+  var chipTries = 0;
   function chips() {
     var C = $("chips");
-    if (!C) return setTimeout(chips, 300);
+    if (!C) { if (++chipTries <= 50) setTimeout(chips, 300); return; }
     var upd = function () {
       C.classList.toggle("v62-end", C.scrollLeft + C.clientWidth >= C.scrollWidth - 4);
     };

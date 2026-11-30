@@ -1,8 +1,7 @@
 /* v61：陳聖文 2022／2026 各里得票融入地圖。
    預設里底色＝2026 得票率；賴清德 2024 熱圖可選。
    聖文 ABC 可切換：舊名單／2022 得票率／2026 得票率。
-   投票率只在彈窗。地圖不放全選區排名與「當選」。
-   畫面與彈窗標註「開票結果，以中選會公告為準」。 */
+   投票率只在彈窗。地圖不放全選區排名與「當選」。 */
 (function () {
   const $ = (id) => document.getElementById(id);
   const ac = { A: "#d62728", B: "#ff7f0e", C: "#1f77b4" };
@@ -146,7 +145,7 @@
   function swSection(p) {
     const row = lookup(p);
     if (!row) {
-      return '<div class="swv-pop"><div class="swv-h">陳聖文 市議員得票（第6選舉區）</div><div class="miss">無本里得票資料</div><small class="swv-dis">開票結果，以中選會公告為準</small></div>';
+      return '<div class="swv-pop"><div class="swv-h">陳聖文 市議員得票（第6選舉區）</div><div class="miss">無本里得票資料</div></div>';
     }
     const tArrow = row.at ? " " + arHTML(row.at) : "";
     return (
@@ -156,8 +155,7 @@
       "得票率 " + shareDeltaText(row) + "<br>" +
       "得票數 " + voteDeltaText(row) + "<br>" +
       '<span class="swv-nw">2022 得票率 ABC：' + row.a22 + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + row.a26 + "（區內第" + row.k26 + "）</span><br>" +
-      "投票率：2022 " + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow +
-      '<small class="swv-dis">開票結果，以中選會公告為準</small></div>'
+      "投票率：2022 " + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow + "</div>"
     );
   }
 
@@ -263,8 +261,7 @@
         '<div class="swv-row">' + ramp.labels.map(function (lb, i) {
           return '<span><i style="display:inline-block;width:10px;height:10px;background:' + ramp.colors[i] + ";margin-right:4px;vertical-align:middle;border:1px solid #0002\"></i>" + lb + "</span>";
         }).join("") + "</div>" +
-        '<div style="font-size:11px;opacity:.8;margin-top:4px">兩屆共用同一把尺（約 1.43%–12.61%）。得票率＝得票÷有效票。' +
-        "<br>開票結果，以中選會公告為準。</div>";
+        '<div style="font-size:11px;opacity:.8;margin-top:4px">兩屆共用同一把尺（約 1.43%–12.61%）。得票率＝得票÷有效票。</div>';
       if (tip) tip.textContent = "里心標籤：上行聖文 ABC（可切換舊名單／2022／2026 得票率 ABC），下行賴 ABC（不上色）。";
     } else if (mode === "swd") {
       if (title) title.textContent = "陳聖文 2022→2026 得票率升降（里）";
@@ -285,8 +282,7 @@
           return '<span><i style="display:inline-block;width:10px;height:10px;background:' + c + ";margin-right:4px;vertical-align:middle\"></i>" + lb + "</span>";
         }).join("") +
         "</div>" +
-        '<div style="font-size:11px;opacity:.8;margin-top:4px">升紅 #D32F2F、降綠 #2E7D32；依未四捨五入百分點。兩位顯示相同仍可能是下降（例如群英里）。' +
-        "<br>開票結果，以中選會公告為準。</div>";
+        '<div style="font-size:11px;opacity:.8;margin-top:4px">升紅 #D32F2F、降綠 #2E7D32；依未四捨五入百分點。兩位顯示相同仍可能是下降（例如群英里）。</div>';
       if (tip) tip.textContent = "放大（約 15 級以上）時，聖文 ABC 旁顯示升降箭頭。縮小時只看色塊，避免雜亂。";
     } else {
       lg.classList.remove("swv-lg");
@@ -345,16 +341,10 @@
       } else if ($("panel")) $("panel").appendChild(lab);
       if (urlFab && (urlFab === "y22" || urlFab === "y26" || urlFab === "list")) $("fab").value = urlFab;
     }
-    if (!$("swv-disclaimer")) {
-      const d = document.createElement("div");
-      d.id = "swv-disclaimer";
-      d.textContent = "開票結果，以中選會公告為準";
-      document.body.appendChild(d);
-    }
     const note = document.querySelector("#panel .note");
     if (note && !note.getAttribute("data-swv")) {
       note.setAttribute("data-swv", "1");
-      note.insertAdjacentHTML("beforeend", "<br>陳聖文 2022／2026 市議員得票為開票結果，以中選會公告為準。投票率只顯示於點里彈窗。");
+      note.insertAdjacentHTML("beforeend", "<br>投票率只顯示於點里彈窗。");
     }
 
     /* 讓分享網址帶上 fab（enc 在閉包裡，改寫 replaceState） */
@@ -504,17 +494,11 @@
     });
     map.on("layeradd", function () { setTimeout(refreshLabels, 0); });
     map.on("popupopen", function (e) {
-      const disc = $("swv-disclaimer");
-      if (disc) disc.style.visibility = "hidden";
       const pop = e && e.popup;
       if (!pop) return;
       pop.options.autoPanPaddingTopLeft = [40, 140];
       pop.options.autoPanPaddingBottomRight = [innerWidth > 700 ? 320 : 24, 80];
       if (typeof pop._adjustPan === "function") pop._adjustPan();
-    });
-    map.on("popupclose", function () {
-      const disc = $("swv-disclaimer");
-      if (disc) disc.style.visibility = "";
     });
 
     /* 套用預設或網址指定 */

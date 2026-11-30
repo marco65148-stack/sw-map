@@ -11,16 +11,6 @@
   #chips button{scroll-snap-align:start;min-height:40px}
 }
 
-/* M2 底部徽章：手機避開面板把手（peek 58px）與右下 attribution；面板展開時移到面板上緣 */
-@media (max-width:700px){
-  #swv-disclaimer{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
-  body.pnl-open #swv-disclaimer{bottom:calc(72vh + 8px)}
-}
-/* M2 桌面：操作提示 #tip 抬高，不與徽章重疊（#tip 7 秒後會淡出） */
-@media (min-width:701px){
-  #tip{bottom:52px}
-}
-
 /* A2 鍵盤焦點可見 */
 #tools button:focus-visible,#chips button:focus-visible,#grab:focus-visible,#sheet .xb:focus-visible,#sq:focus-visible{
   outline:3px solid #f59f00;outline-offset:2px

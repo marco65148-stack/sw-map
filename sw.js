@@ -1,4 +1,4 @@
-const V='sw-map-v62',SHELL='shell-'+V,TILES='tiles-v2',TILE_MAX=5000;
+const V='sw-map-v63',SHELL='shell-'+V,TILES='tiles-v2',TILE_MAX=5000;
 const PRE=['./','index.html','data.json','manifest.webmanifest','leaflet.js','leaflet.css','leaflet.markercluster.js','MarkerCluster.css','layers.png','layers-2x.png','icon-192.png','icon-512.png','icon-180.png','icon-192-maskable.png','icon-512-maskable.png','v41-56.js','v56m.js','v41.css','v51.js','v53.js','v56.js','v57.js','v58.js','v59.js','v60.js','quiet-zones.json','v28.css','v30.js','v30.css','v31-55.js','v32-55.js','v32.css','v39.js','v35.css','v34.css','v33.css','mc39.json','sw-idx.json','sw-votes.json','v61-votes.js','v61-votes.css','v62.js','v62.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(PRE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('shell-')&&k!==SHELL)||(k.startsWith('tiles-')&&k!==TILES)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

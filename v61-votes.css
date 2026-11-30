@@ -1,23 +1,9 @@
 /* v61：陳聖文 2022／2026 各里得票 */
-#swv-disclaimer{
-  position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));
-  transform:translateX(-50%);z-index:1250;
-  max-width:min(92vw,420px);box-sizing:border-box;
-  background:rgba(33,37,41,.92);color:#fff;
-  padding:6px 12px;border-radius:12px;
-  font:700 12px/1.4 "Noto Sans TC",system-ui,sans-serif;
-  text-align:center;pointer-events:none;
-  box-shadow:0 2px 10px rgba(0,0,0,.28);
-}
-@media (max-width:700px){
-  #swv-disclaimer{bottom:calc(18px + env(safe-area-inset-bottom,0px));font-size:11px;padding:5px 10px}
-}
 .swv-up{color:#D32F2F;font-weight:800}
 .swv-down{color:#2E7D32;font-weight:800}
 .swv-flat{font-weight:800}
 .swv-pop{margin-top:8px;padding-top:8px;border-top:1px solid #ddd;font-size:12.5px;line-height:1.55}
 .swv-pop .swv-h{font-weight:800;font-size:13px;margin-bottom:4px}
-.swv-pop .swv-dis{display:block;margin-top:6px;font-size:11px;opacity:.85}
 .swv-pop .miss{color:#6b7280;font-weight:800}
 #lg.swv-lg{font-size:12px;line-height:1.4}
 #lg.swv-lg .swv-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;border:1px solid #0002;margin:4px 0 2px}
@@ -31,6 +17,3 @@
 .swv-ar.flat{color:inherit}
 .lz12 .swv-ar,.lz13 .swv-ar,.lz14 .swv-ar{display:none!important}
 #fb option[disabled],#fab option[disabled]{opacity:.5}
-
-/* 手機底部彈窗開啟時，避免徽章蓋住最後一行註記 */
-body:has(#sheet.on) #swv-disclaimer{visibility:hidden!important}

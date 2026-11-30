@@ -46,7 +46,7 @@ function startAdd(c){addCat=c;const h=document.getElementById('poiHint');clearTi
  window.__map.getContainer().style.cursor='crosshair';if(innerWidth<=760)document.getElementById('poi').classList.remove('on')}
 function stopAdd(){addCat=null;document.getElementById('poiHint').classList.remove('on');window.__map.getContainer().style.cursor=''}
 function place(ll){const c=addCat;stopAdd();if(!c)return;form(c,{id:c+'u'+Date.now().toString(36),name:'',lat:+ll.lat.toFixed(6),lon:+ll.lng.toFixed(6)},true)}
-function exp(){const b=new Blob([JSON.stringify(st,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='聖文地圖-行程點-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exp(){const b=new Blob([JSON.stringify(st,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='互動地圖-行程點-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function imp(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.items)throw Error('格式不符');if(!confirm('匯入會取代目前本機資料，確定？'))return;for(const c in CATS)if(!Array.isArray(j.items[c]))j.items[c]=st.items[c];st=j;save();draw();toast('已匯入')}catch(e){alert('匯入失敗：'+e.message)}};r.readAsText(file)}
 function reset(){if(!confirm('還原預設會清除你新增的點、填的時間與刪除紀錄（建議先匯出），確定？'))return;localStorage.removeItem(KEY);st=seed();save();draw();toast('已還原預設')}
 function init(m){st=seed();

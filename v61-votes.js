@@ -146,11 +146,11 @@
   function swSection(p) {
     const row = lookup(p);
     if (!row) {
-      return '<div class="swv-pop"><div class="swv-h">陳聖文 市議員得票（第6選舉區）</div><div class="miss">無本里得票資料</div></div>';
+      return '<div class="swv-pop"><div class="swv-h">市議員得票（第6選舉區）</div><div class="miss">無本里得票資料</div></div>';
     }
     const tArrow = row.at ? " " + arHTML(row.at) : "";
     return (
-      '<div class="swv-pop"><div class="swv-h">陳聖文 市議員得票（第6選舉區）</div>' +
+      '<div class="swv-pop"><div class="swv-h">市議員得票（第6選舉區）</div>' +
       "2022：" + fmtPct(row.s22) + "%　" + fmtN(row.v22) + "／" + fmtN(row.e22) + " 有效票<br>" +
       "2026：" + fmtPct(row.s26) + "%　" + fmtN(row.v26) + "／" + fmtN(row.e26) + " 有效票<br>" +
       "得票率 " + shareDeltaText(row) + "<br>" +
@@ -163,7 +163,7 @@
   function popAll(p) {
     const head =
       "<b>" + p.d + "區 " + p.li + "</b>" +
-      "<br>聖文 ABC（名單）：" + (p.abc ? p.abc + "（第" + p.abcrank + "）" : "名單無此里");
+      "<br>ABC（名單）：" + (p.abc ? p.abc + "（第" + p.abcrank + "）" : "名單無此里");
     return head + swSection(p);
   }
 
@@ -238,7 +238,7 @@
     }
   }
 
-  const TIP = "里心標籤：聖文 ABC（可切換舊名單／2022／2026 得票率 ABC）。";
+  const TIP = "里心標籤：ABC（可切換舊名單／2022／2026 得票率 ABC）。";
   function setLegend(mode) {
     const title = document.querySelector(".sec.lg > b");
     const lg = $("lg");
@@ -246,7 +246,7 @@
     if (!lg) return;
     if (mode === "sw22" || mode === "sw26") {
       const yr = mode === "sw22" ? "2022" : "2026";
-      if (title) title.textContent = "陳聖文 " + yr + " 得票率（里）";
+      if (title) title.textContent = yr + " 得票率（里）";
       const ramp = SWV.meta.shareRamp;
       lg.classList.add("swv-lg");
       lg.innerHTML =
@@ -258,7 +258,7 @@
         '<div style="font-size:11px;opacity:.8;margin-top:4px">兩屆共用同一把尺（約 1.43%–12.61%）。得票率＝得票÷有效票。</div>';
       if (tip) tip.textContent = TIP;
     } else if (mode === "swd") {
-      if (title) title.textContent = "陳聖文 2022→2026 得票率升降（里）";
+      if (title) title.textContent = "2022→2026 得票率升降（里）";
       const d = SWV.meta.deltaRamp;
       lg.classList.add("swv-lg");
       lg.innerHTML =
@@ -277,15 +277,15 @@
         }).join("") +
         "</div>" +
         '<div style="font-size:11px;opacity:.8;margin-top:4px">升紅 #D32F2F、降綠 #2E7D32；依未四捨五入百分點。兩位顯示相同仍可能是下降（例如群英里）。</div>';
-      if (tip) tip.textContent = "放大（約 15 級以上）時，聖文 ABC 旁顯示升降箭頭。縮小時只看色塊，避免雜亂。";
+      if (tip) tip.textContent = "放大（約 15 級以上）時，ABC 旁顯示升降箭頭。縮小時只看色塊，避免雜亂。";
     } else if (mode === "abc") {
-      if (title) title.textContent = "聖文 ABC（里）";
+      if (title) title.textContent = "ABC（里）";
       lg.classList.add("swv-lg");
       lg.innerHTML =
         '<div class="swv-row">' + ["A", "B", "C"].map(function (k) {
           return '<span><i style="display:inline-block;width:10px;height:10px;background:' + ac[k] + ';margin-right:4px;vertical-align:middle;border:1px solid #0002"></i>' + k + "</span>";
         }).join("") + "</div>" +
-        '<div style="font-size:11px;opacity:.8;margin-top:4px">依「聖文 ABC 來源」切換（舊名單／2022／2026 得票率 ABC）。</div>';
+        '<div style="font-size:11px;opacity:.8;margin-top:4px">依「ABC 來源」切換（舊名單／2022／2026 得票率 ABC）。</div>';
       if (tip) tip.textContent = TIP;
     } else {
       if (title) title.textContent = "里底色：無";
@@ -325,17 +325,17 @@
     if (fb && !fb.getAttribute("data-swv")) {
       fb.setAttribute("data-swv", "1");
       fb.innerHTML =
-        '<option value="sw26">陳聖文 2026 得票率</option>' +
-        '<option value="sw22">陳聖文 2022 得票率</option>' +
-        '<option value="swd">陳聖文 2022→2026 升降</option>' +
-        '<option value="abc">聖文 ABC</option>' +
+        '<option value="sw26">2026 得票率</option>' +
+        '<option value="sw22">2022 得票率</option>' +
+        '<option value="swd">2022→2026 升降</option>' +
+        '<option value="abc">ABC</option>' +
         '<option value="none">無</option>';
       fb.value = "sw26";
     }
     if (!$("fab-wrap")) {
       const lab = document.createElement("label");
       lab.id = "fab-wrap";
-      lab.innerHTML = '聖文 ABC 來源 <select id="fab">' +
+      lab.innerHTML = 'ABC 來源 <select id="fab">' +
         '<option value="list">舊名單</option>' +
         '<option value="y22">2022 得票率 ABC</option>' +
         '<option value="y26">2026 得票率 ABC</option>' +

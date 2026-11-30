@@ -36,11 +36,11 @@ function init(m){
  '.td-li{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:0;border-top:1px solid #e9ecef;background:none;color:inherit;padding:7px 2px;font:13px/1.45 "Noto Sans TC",system-ui,sans-serif}'+
  'button.td-li{cursor:pointer}button.td-li:hover{background:#f1f3f5}.td-li.past{opacity:.55}'+
  '.td-li .n{flex:0 0 auto;min-width:24px;height:24px;border-radius:12px;background:#d6336c;color:#fff;font:800 12px/24px system-ui;text-align:center}.td-li .n.tmr{background:#1971c2}.td-li .n.pst{background:#868e96}.td-li .n.na{background:#adb5bd;padding:0 6px;font-size:11px}'+
- '.td-li .t{font-weight:800}.td-li .p{color:#495057}.td-li .go{color:#1971c2;font-weight:700;font-size:12px}'+
+ '.td-li .t{font-weight:800}.td-li .p{color:#495057}.td-li .go{color:#1971c2;font-weight:700;font-size:12px}.td-li .nopt{color:#c92a2a;font-weight:700;font-size:12px}'+
  '.tdl-d{display:flex;align-items:center;gap:6px;width:100%;border:0;text-align:left;cursor:pointer}.tdl-d .cv{margin-left:auto;font-size:12px}.tdl-g.col{display:none}'+
  '.tdl-min{float:right;border:1px solid #ced4da;background:#fff;color:#495057;border-radius:10px;font:700 12px/1 system-ui,sans-serif;padding:5px 9px;margin:0 4px 0 0;cursor:pointer}'+
  '#sbody .tdl-min{margin-right:46px}.tdmin .tdl-body{display:none}#tdlist.tdmin{max-height:none}#sheet.tdmin{max-height:120px}'+
- '#tdmsg{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:1200;background:rgba(33,37,41,.88);color:#fff;padding:6px 12px;border-radius:14px;font:600 13px/1.4 system-ui,sans-serif;pointer-events:none;display:none;white-space:nowrap}';
+ '#tdmsg{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:1200;background:rgba(33,37,41,.88);color:#fff;padding:6px 12px;border-radius:14px;font:600 13px/1.4 system-ui,sans-serif;pointer-events:none;display:none;white-space:normal;max-width:calc(100% - 24px);width:max-content;text-align:center;box-sizing:border-box}';
  document.head.appendChild(st);
  m.createPane('tdP').style.zIndex=660;m.createPane('tdL').style.zIndex=640;
  const G=L.layerGroup();let J0=null,DAYS=[],MK={},sig='',tried=false,listOpen=false,MIN=false;const COL0={};
@@ -72,10 +72,10 @@ function init(m){
   return `<div class="tdl-h"><button type="button" class="tdl-min" data-tdmin="1" aria-expanded="${!MIN}">${MIN?'▴ 展開':'▾ 收合'}</button>📋 行程清單<br><small>${DAYS.map(D=>`${NAME[D.kind]} ${D.E.length} 筆`).join('・')}${na?`；地點未定 ${na} 筆（當提醒，地圖上沒有點）`:''}</small></div><div class="tdl-body">`+
    DAYS.map(D=>{const k=D.kind,c=!!COL0[D.date];return `<button type="button" class="tdl-d${k==='tomorrow'?' tmr':''}" data-tdday="${D.date}" aria-expanded="${!c}"><span>${NAME[k]}（${esc(md(D.date))}）<small> ${esc(wk(D.date))}・${D.E.length} 筆</small></span><span class="cv">${c?'▸ 展開':'▾'}</span></button><div class="tdl-g${c?' col':''}">`+
     D.E.map(x=>{const p=isPast(x,k,now),tmv=`${esc(x.s||'未寫')}${x.e?'–'+esc(x.e):''}`,pl=[x.place,x.address].filter(Boolean).map(esc).join('｜');
-     const inner=`<span class="n${x.n?(p?' pst':k==='tomorrow'?' tmr':''):' na'}">${x.n?x.n:'地點未定'}</span><span><span class="t">${tmv}</span> ${esc(x.title||'（未命名行程）')}${p?'（已結束）':''}${pl?`<br><span class="p">${pl}</span>`:''}${x.n?'<br><span class="go">→ 在地圖上看</span>':''}</span>`;
+     const inner=`<span class="n${x.n?(p?' pst':k==='tomorrow'?' tmr':''):' na'}">${x.n?x.n:'地點未定'}</span><span><span class="t">${tmv}</span> ${esc(x.title||'（未命名行程）')}${p?'（已結束）':''}${pl?`<br><span class="p">${pl}</span>`:''}${x.n?'<br><span class="go">→ 在地圖上看</span>':'<br><span class="nopt">📍 地點未定，地圖上沒有點</span>'}</span>`;
      return x.n?`<button type="button" class="td-li${p?' past':''}" data-tdk="${D.date}:${x.n}">${inner}</button>`:`<div class="td-li${p?' past':''}">${inner}</div>`}).join('')+'</div>'}).join('')+'</div>'}
  function place(){const cr=C.getBoundingClientRect(),mr=m.getContainer().getBoundingClientRect();const t=Math.max(10,Math.round(cr.bottom-mr.top+8));
-  msg.style.top=t+'px';btn.style.top=t+'px';const br=btn.getBoundingClientRect();pan.style.top=(t+Math.round(br.height||30)+8)+'px';pan.style.left=btn.style.left=Math.round(cr.left-mr.left)+'px'}
+  btn.style.top=t+'px';const br=btn.getBoundingClientRect();msg.style.top=(btn.style.display==='block'?t+Math.round(br.height||30)+8:t)+'px';pan.style.top=(t+Math.round(br.height||30)+8)+'px';pan.style.left=btn.style.left=Math.round(cr.left-mr.left)+'px'}
  function openList(){if(!cnt())return;MIN=false;if(isMob()){const sh=document.getElementById('sheet'),sb=document.getElementById('sbody');if(sh&&sb){sb.innerHTML='<div class="td-sheet">'+listHTML()+'</div>';sh.classList.add('on')}listOpen=false}else listOpen=true;sync()}
  function closeList(){listOpen=false;sync()}
  btn.onclick=()=>{if(!isMob()&&listOpen)closeList();else openList()};
@@ -85,14 +85,61 @@ function init(m){
   m.setView(L0.getLatLng(),Math.max(m.getZoom(),17),{animate:false});setTimeout(()=>L0.openPopup(),60)});
  function sync(){const on=m.hasLayer(G),k=dk(),n=cnt(),mk=mkc();b.classList.toggle('on',on);['tmr','both'].forEach(c=>b.classList.toggle(c,(c==='tmr'&&k==='tomorrow')||(c==='both'&&k==='both')));
   b.setAttribute('aria-pressed',on);lb.textContent=label();
-  msg.style.display=on&&tried&&!n?'block':'none';
+  /* v68：有行程但全部沒座標時，也要明講「地圖上沒有點」，不讓人以為圖層壞了 */
+  msg.textContent=n&&!mk?'今明行程都還沒有座標，地圖上沒有點（請看行程清單）':'沒有今日或明日的行程資料';
+  msg.style.display=on&&tried&&(!n||!mk)?'block':'none';
   btn.style.display=on&&n?'block':'none';['tmr','both'].forEach(c=>btn.classList.toggle(c,(c==='tmr'&&k==='tomorrow')||(c==='both'&&k==='both')));
   btn.textContent='📋 行程清單（'+DAYS.map(D=>`${D.kind==='today'?'今':'明'} ${D.E.length}`).join('・')+'）'+(n>mk?`・地點未定 ${n-mk}`:'');
   pan.classList.toggle('tdmin',MIN);const sh0=document.getElementById('sheet'),sb0=document.getElementById('sbody');if(sh0)sh0.classList.toggle('tdmin',MIN&&!!(sb0&&sb0.querySelector('.td-sheet')));
   const showPan=on&&n&&listOpen&&!isMob();pan.style.display=showPan?'block':'none';
   if(showPan){const html='<button type="button" class="tdl-x" aria-label="關閉">✕</button>'+listHTML();if(pan.__h!==html){pan.innerHTML=html;pan.__h=html;pan.querySelector('.tdl-x').onclick=closeList}}else if(pan.__h){pan.innerHTML='';pan.__h=''}
   const sb=document.getElementById('sbody');if(sb&&sb.querySelector('.td-sheet')){if(on&&n){const h2=listHTML();if(sb.firstChild.__h!==h2){sb.firstChild.innerHTML=h2;sb.firstChild.__h=h2}}else{const sh=document.getElementById('sheet');sh&&sh.classList.remove('on','tdmin');sb.innerHTML=''}}
-  place()}
+  place();tlSync()}
+ /* v68：時間軸（滑桿＋播放）。依 today.json 的 start／end 在一天中移動；有座標的點亮起、其他變淡；沒座標的只在文字標「地點未定，地圖上沒有點」。
+    預設不播放、不改地圖，使用者動了滑桿或按播放才開始亮點／變淡。重疊時段全部列出，並註明不代表能同時到場。 */
+ const TL={day:null,t:null,touched:false,hidden:false,timer:null,sig:''};
+ const tl=document.createElement('div');tl.id='tdtl';tl.className='glass';tl.setAttribute('role','group');tl.setAttribute('aria-label','行程時間軸');document.body.appendChild(tl);
+ const st2=document.createElement('style');st2.textContent=
+  '#tdtl{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:1050;width:min(560px,calc(100% - 24px));box-sizing:border-box;border-radius:14px;padding:6px 8px;display:none;font:13px/1.4 "Noto Sans TC",system-ui,sans-serif}'+
+  '#tdtl.mini{width:auto;padding:4px}#tdtl button{font:800 13px/1 "Noto Sans TC",system-ui,sans-serif;min-height:36px;min-width:36px;border-radius:10px;border:1px solid rgba(127,127,127,.45);background:rgba(127,127,127,.1);color:inherit;cursor:pointer;padding:0 8px}'+
+  '#tdtl .r1{display:flex;align-items:center;gap:6px}#tdtl input[type=range]{flex:1;min-width:60px;height:32px;accent-color:#d6336c}#tdtl.tmr input[type=range]{accent-color:#1971c2}#tdtl .hm{font:800 15px/1 ui-monospace,Consolas,monospace;min-width:46px;text-align:center}'+
+  '#tdtl .dy{color:#fff;background:#d6336c!important;border-color:#d6336c!important}#tdtl.tmr .dy{background:#1971c2!important;border-color:#1971c2!important}'+
+  '#tdtl .r2{max-height:78px;overflow:auto;margin-top:4px;font-size:12.5px}#tdtl .r2 .ov{color:#c92a2a;font-weight:700}#tdtl .r2 .it{display:block;width:100%;text-align:left;border:0;background:none;min-height:0;padding:2px 0;font:inherit;cursor:default}#tdtl .r2 button.it{cursor:pointer;text-decoration:underline dotted}#tdtl .r2 .na{color:#c92a2a;font-weight:700}#tdtl .r2 .mu{opacity:.75}'+
+  '.td-mk.tl-on{transform:scale(1.3);box-shadow:0 0 0 4px #ffd400,0 0 14px 4px rgba(255,212,0,.8)}.td-mk.tl-dim{opacity:.35}'+
+  'body.tdtl #tip,body.tdtl #tipq{bottom:110px}'+
+  '@media (max-width:700px){#tdtl{bottom:66px}body.tdtl #tip,body.tdtl #tipq{bottom:178px}#panel:not(.collapsed)~#tdtl{display:none!important}}';
+ document.head.appendChild(st2);
+ const toMin=hm=>{const x=/^(\d{2}):(\d{2})$/.exec(hm||'');return x?(+x[1])*60+(+x[2]):null};
+ const toHM=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+ function spans(D){return D.E.map(e=>{const s=toMin(e.s);if(s==null)return null;let en=toMin(e.e),est=false;if(en==null){en=Math.min(1440,s+60);est=true}else if(en<=s)en=1440;return {e,s,en,est}}).filter(Boolean)}
+ function tlDay(){return DAYS.find(D=>D.date===TL.day)||null}
+ function tlRange(S){if(!S.length)return [480,1320];let lo=Math.min(...S.map(x=>x.s))-30,hi=Math.max(...S.map(x=>x.en))+30;lo=Math.max(0,Math.floor(lo/30)*30);hi=Math.min(1440,Math.ceil(hi/30)*30);return [lo,hi]}
+ function tlStop(){if(TL.timer){clearInterval(TL.timer);TL.timer=null}const p=tl.querySelector('[data-tl=play]');if(p){p.textContent='▶';p.setAttribute('aria-label','播放')}}
+ function tlMarks(){const D=tlDay(),S=D?spans(D):[],act=new Set(S.filter(x=>x.s<=TL.t&&TL.t<x.en).map(x=>x.e));
+  DAYS.forEach(D2=>D2.E.forEach(e=>{if(!e.n)return;const mk=MK[D2.date+':'+e.n];const el=mk&&mk._icon&&mk._icon.querySelector('.td-mk');if(!el)return;const show=TL.touched&&!TL.hidden&&m.hasLayer(G);const on=show&&D2.date===TL.day&&act.has(e);el.classList.toggle('tl-on',on);el.classList.toggle('tl-dim',show&&!on);mk.setZIndexOffset(on?3000:(D2.kind==='today'?1100:1000))}))}
+ function tlText(){const D=tlDay();if(!D)return '';const S=spans(D),t=TL.t,act=S.filter(x=>x.s<=t&&t<x.en),un=D.E.length-S.length;
+  const row=x=>{const tx=`${toHM(x.s)}–${x.est?'?':toHM(x.en)} ${esc(x.e.title||'（未命名行程）')}`;return x.e.n?`<button type="button" class="it" data-tdk="${D.date}:${x.e.n}">${tx}</button>`:`<span class="it">${tx} <span class="na">・地點未定，地圖上沒有點</span></span>`};
+  let h='';if(!act.length){const nx=S.filter(x=>x.s>t).sort((a,b)=>a.s-b.s)[0];h=`<span class="mu">${toHM(t)} 沒有進行中的行程</span>`+(nx?`<span class="it mu">下一場：</span>`+row(nx):'')}
+  else{if(act.length>1)h+=`<span class="ov">同時段 ${act.length} 場（時間重疊，不代表能同時到場）</span>`;h+=act.map(row).join('')}
+  if(un)h+=`<span class="it mu">另有 ${un} 筆沒寫時間，不在時間軸上</span>`;if(S.some(x=>x.est))h+=`<span class="it mu">「?」＝沒寫結束時間，暫以 1 小時計</span>`;return h}
+ function tlUpd(){const r=tl.querySelector('input[type=range]');if(!r){tlMarks();return}r.value=TL.t;r.setAttribute('aria-valuetext',toHM(TL.t));tl.querySelector('.hm').textContent=toHM(TL.t);tl.querySelector('.r2').innerHTML=tlText();tlMarks()}
+ function tlSync(){const on=m.hasLayer(G)&&cnt()>0;document.body.classList.toggle('tdtl',on&&!TL.hidden);
+  if(!on){tlStop();tl.style.display='none';TL.sig='';tlMarks();return}
+  if(!tlDay())TL.day=(DAYS.find(D=>D.kind==='today')||DAYS[0]).date;const D=tlDay(),S=spans(D),[lo,hi]=tlRange(S);
+  if(TL.t==null||TL.t<lo||TL.t>hi){const nw=toMin(tpHM(new Date()));TL.t=D.kind==='today'&&nw>=lo&&nw<=hi?Math.floor(nw/5)*5:lo}
+  tl.style.display='block';tl.classList.toggle('mini',TL.hidden);tl.classList.toggle('tmr',D.kind==='tomorrow');
+  const sg=[TL.hidden,D.date,lo,hi,DAYS.length].join('|');
+  if(sg!==TL.sig){TL.sig=sg;tlStop();
+   tl.innerHTML=TL.hidden?'<button type="button" data-tl="open" aria-label="打開行程時間軸">⏱ 時間軸</button>':
+    `<div class="r1"><button type="button" class="dy" data-tl="day" aria-label="切換今天／明天"${DAYS.length>1?'':' disabled'}>${NAME[D.kind]} ${md(D.date)}</button><button type="button" data-tl="play" aria-label="播放">▶</button><input type="range" min="${lo}" max="${hi}" step="5" aria-label="時間"><b class="hm"></b><button type="button" data-tl="x" aria-label="收起時間軸">✕</button></div><div class="r2" aria-live="polite"></div>`;
+   const r=tl.querySelector('input[type=range]');if(r)r.oninput=()=>{TL.touched=true;tlStop();TL.t=+r.value;tlUpd()}}
+  tlUpd()}
+ tl.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-tl]');if(!b)return;const a=b.dataset.tl;
+  if(a==='x'){TL.hidden=true;TL.touched=false;tlSync()}
+  else if(a==='open'){TL.hidden=false;tlSync()}
+  else if(a==='day'){const i=DAYS.findIndex(D=>D.date===TL.day);TL.day=DAYS[(i+1)%DAYS.length].date;TL.t=null;tlSync()}
+  else if(a==='play'){if(TL.timer){tlStop();return}const r=tl.querySelector('input[type=range]');const lo=+r.min,hi=+r.max;if(TL.t>=hi)TL.t=lo;TL.touched=true;b.textContent='⏸';b.setAttribute('aria-label','暫停');
+   TL.timer=setInterval(()=>{TL.t=Math.min(hi,TL.t+10);tlUpd();if(TL.t>=hi)tlStop()},450);tlUpd()}});
  // 每 30 秒：日期變了（明天→今天、昨天消失）就重畫；否則只更新「已結束」變灰
  function tick(){if(!J0)return;const s2=parse(J0).map(d=>d.date+':'+d.kind).join(',');if(s2!==sig){draw();sync();return}
   const now=tpHM(new Date());G.eachLayer(l=>{if(l._tdEnd&&l._icon){const d=l._icon.querySelector('.td-mk');d&&d.classList.toggle('past',l._tdEnd<now)}});if(listOpen)sync()}
@@ -104,6 +151,8 @@ function init(m){
  setInterval(tick,30*1000);
  addEventListener('resize',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
  let s0=false;try{s0=localStorage.getItem('swTD1')==='1'}catch(e){}if(s0){if(!isMob())listOpen=true;set(true)}else{sync();load()}
- window.__td={G,set,load,openList,closeList,parse,kind,tpDate,
+ /* v68：給「用一句話問地圖」用：讀目前的 today.json、今明天資料，並可打開行程圖層飛到某一筆 */
+ async function focus(key){if(!m.hasLayer(G)){G.addTo(m);try{localStorage.setItem('swTD1','1')}catch(e){}sync();await load()}const L0=MK[key];if(!L0)return false;if(isMob()){const sh=document.getElementById('sheet');sh&&sh.classList.remove('on')}m.setView(L0.getLatLng(),Math.max(m.getZoom(),17),{animate:false});setTimeout(()=>L0.openPopup(),60);return true}
+ window.__td={G,set,load,openList,closeList,parse,kind,tpDate,tomorrow,json:()=>J0,tried:()=>tried,days:()=>DAYS,focus,tl:TL,
   state:()=>({on:m.hasLayer(G),cnt:cnt(),mk:mkc(),days:DAYS.map(D=>({date:D.date,kind:D.kind,n:D.E.length,mk:D.mk})),dk:dk(),label:lb.textContent,listOpen,min:MIN,collapsed:Object.keys(COL0).filter(k=>COL0[k]),today:tpDate(),tomorrow:tomorrow(),msg:msg.style.display!=='none',msgText:msg.textContent})}}
 go()})();

@@ -2,6 +2,7 @@
    預設里底色＝2026 得票率。
    得票率 ABC 可切換：舊名單／2022 得票率／2026 得票率。
    v69：彈窗改成資料卡結構（文字順序與數字不變，只多包 class 與一條細得票率條）；里界 hover／選取加克制光暈（CSS class）。
+   v70：彈窗再升級為 KPI 卡（樣式在 v70.css）；內容、公式、色階 breaks 一律不變。
    投票率只在彈窗。地圖不放全選區排名與「當選」。
    v64：拿掉 2024 總統得票率熱圖選項與彈窗中的總統得票率／分級；舊網址 fb=heat 回退為 sw26。 */
 (function () {
@@ -150,21 +151,25 @@
       return '<div class="swv-pop"><div class="swv-h">市議員得票（第6選舉區）</div><div class="miss">無本里得票資料</div></div>';
     }
     const tArrow = row.at ? " " + arHTML(row.at) : "";
-    /* v69：文字內容與順序同 v61（2022 行、2026 行…），數字只多包 .cu（翻動）與 .swv-yr／.swv-m（得票率細條）。 */
+    /* v69：文字內容與順序同 v61（2022 行、2026 行…），數字只多包 .cu（翻動）與 .swv-yr／.swv-m（得票率細條）。
+       v70：改成 KPI 卡結構（文字、數字、順序、公式都不變，只多包 class）：
+       2026 那一行是主 KPI（.kp-hero，大號等寬數字）；細條加刻度（.kp-tk，純裝飾）；
+       升降兩行包成 badge（.kp-b up／down／flat，顏色同既有箭頭：升紅、降綠）；ABC 與投票率各一列。 */
     const yr = function (y, s, v, e) {
-      return '<div class="swv-yr y' + y + '"><span class="k">' + y + "：</span>" +
+      return '<div class="swv-yr y' + y + (y === "2026" ? " kp-hero" : "") + '"><span class="k">' + y + "：</span>" +
         '<b class="pc"><span class="cu">' + fmtPct(s) + "</span>%</b>　" +
         '<span class="vn"><span class="cu">' + fmtN(v) + "</span>／" + fmtN(e) + " 有效票</span>" +
-        '<i class="swv-m" aria-hidden="true"><s style="transform:scaleX(' + meter(s) + ");background-color:" + shareColor(s) + '"></s></i></div>';
+        '<i class="swv-m" aria-hidden="true"><s style="transform:scaleX(' + meter(s) + ");background-color:" + shareColor(s) + '"></s><u class="kp-tk"></u></i></div>';
     };
+    const dir = function (a) { return a === "↑" ? "up" : a === "↓" ? "down" : "flat"; };
     return (
       '<div class="swv-pop"><div class="swv-h">市議員得票（第6選舉區）</div>' +
       yr("2022", row.s22, row.v22, row.e22) +
       yr("2026", row.s26, row.v26, row.e26) +
-      "得票率 " + shareDeltaText(row) + "<br>" +
-      "得票數 " + voteDeltaText(row) + "<br>" +
-      '<span class="swv-nw">2022 得票率 ABC：' + row.a22 + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + row.a26 + "（區內第" + row.k26 + "）</span><br>" +
-      "投票率：2022 " + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow + "</div>"
+      '<div class="kp-ds"><span class="kp-b ' + dir(row.as) + '">得票率 ' + shareDeltaText(row) + "</span><br>" +
+      '<span class="kp-b ' + dir(row.av) + '">得票數 ' + voteDeltaText(row) + "</span></div>" +
+      '<div class="kp-abc"><span class="swv-nw">2022 得票率 ABC：' + row.a22 + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + row.a26 + "（區內第" + row.k26 + "）</span></div>" +
+      '<div class="kp-to">投票率：2022 ' + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow + "</div></div>"
     );
   }
 
@@ -188,7 +193,7 @@
   function popAll(p) {
     const head =
       '<b class="dc-li">' + p.d + "區 " + p.li + "</b>" +
-      "<br>ABC（名單）：" + (p.abc ? p.abc + "（第" + p.abcrank + "）" : "名單無此里");
+      '<br><span class="kp-sub">ABC（名單）：' + (p.abc ? p.abc + "（第" + p.abcrank + "）" : "名單無此里") + "</span>";
     return '<div class="dc">' + head + swSection(p) + "</div>";
   }
 

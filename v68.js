@@ -2,6 +2,7 @@
    1) 操作提示：手機也顯示一行；淡出後留一顆小「💡」可再叫出來（都是 overlay，不推擠版面）。
    2) 用一句話問地圖：window.__ask(q)，由 index.html 的搜尋框呼叫；純本機規則比對（today.json、sw-votes.json、data.json 的里界與拜票點）。
    3) v69：資料卡進場與數字翻動（彈窗、手機底部卡、問句結果卡），只跑一次；prefers-reduced-motion 時不跑。
+   4) v70：座標／縮放 HUD（#hudc）即時更新；仍是純 2D Leaflet。
    v69 已完整拿掉 v68 的可切換 3D 模式（不再有 3D 按鈕、不載入任何 3D 函式庫、不連外部 3D 底圖）。
    得票率一律最多兩位小數。畫面文字不放候選人姓名。 */
 (function () {
@@ -273,6 +274,9 @@
     var m = window.map, sr = $('sr');
     if (sr) new MutationObserver(askFx).observe(sr, { childList: true });
     /* 點里彈窗（電腦）與手機底部卡：卡片剛出現時翻一次數字 */
+    /* v70：彈窗開著時隱藏地圖中心準星（#hudf 在 map pane 之上，避免畫到彈窗文字） */
+    m.on('popupopen', function () { document.body.classList.add('v70pop'); });
+    m.on('popupclose', function () { document.body.classList.remove('v70pop'); });
     m.on('popupopen', function (e) {
       var el = e.popup && e.popup.getElement && e.popup.getElement();
       setTimeout(function () {
@@ -280,9 +284,40 @@
       }, 0);
     });
   }
+  /* ---------- 4) v70：座標／縮放 HUD（#hudc，markup 在 index.html） ----------
+     電腦：左下角細狀態列（fixed overlay）。手機（≤700）：放進頂部 #hud 當第二格（#hud 本來就是滿寬一列，不另佔位置、不擋按鈕）。
+     move／zoom 時用 requestAnimationFrame 合併，一幀最多寫一次三個數字（只改 textContent，不重繪里界）。
+     prefers-reduced-motion 時數字照樣更新，只是 CSS 關掉小圓點的閃動。 */
+  var MOB = window.matchMedia ? matchMedia('(max-width:700px)') : { matches: innerWidth <= 700 };
+  function hudPlace() {
+    var c = $('hudc'), h = $('hud');
+    if (!c || !h) return;
+    var z0 = $('hcz');
+    if (z0 && /^-/.test(z0.textContent)) z0.textContent = MOB.matches ? '--' : '--.-'; /* 佔位與實際字數一致 */
+    if (MOB.matches) { if (c.parentNode !== h) h.appendChild(c); }
+    else if (c.parentNode !== document.body) document.body.appendChild(c);
+  }
+  hudPlace(); /* 在第一次繪製前就放到正確位置，避免事後搬動造成位移 */
+  if (MOB.addEventListener) MOB.addEventListener('change', hudPlace); else if (MOB.addListener) MOB.addListener(hudPlace);
+  function hudInit() {
+    var m = window.map, la = $('hcla'), ln = $('hcln'), zz = $('hcz');
+    if (!m || !la) return;
+    var raf = 0;
+    var put = function () {
+      raf = 0;
+      var c = m.getCenter(), z = m.getZoom();
+      la.textContent = c.lat.toFixed(5);
+      ln.textContent = c.lng.toFixed(5);
+      zz.textContent = MOB.matches ? String(Math.round(z)) : z.toFixed(1);
+    };
+    var q = function () { if (!raf) raf = requestAnimationFrame(put); };
+    m.on('move zoom moveend zoomend resize', q);
+    put();
+  }
+
   function go() {
     if (!window.map || !window.V || !$('tools')) return setTimeout(go, 200);
-    tipInit(); liIndex(); fxInit();
+    tipInit(); liIndex(); fxInit(); hudInit();
   }
   go();
 })();

@@ -1,0 +1,282 @@
+/* v70：強化 HUD 科技感（高階戰情室／未來感 HUD），疊在 v69.css 之上。
+   - 仍是純 2D Leaflet：不載入任何 3D 函式庫、不換底圖、不改圖磚來源。
+   - 不改任何資料、計算、色階 breaks／colors；得票率仍是票數÷有效票、最多兩位小數。
+   - 動效只用 transform／opacity／filter；四角框、座標列、光條都是 overlay 或 absolute 偽元素，不推擠版面（CLS）。
+   - body.light：淡冰藍細框、深色字、白／極淺底，無大面積霓虹。
+   - prefers-reduced-motion: reduce：關掉光條掃描、雷達脈衝、呼吸燈、鎖定動畫、進場；保留靜態框線、玻璃、等寬數字、選中描邊。
+   還原：index.html 拿掉 <link rel="stylesheet" href="v70.css">（四角框與座標列的 markup 沒有這支 CSS 時請一併拿掉，見 CHANGES-v70.md）。 */
+
+/* ================= 0) 變數 ================= */
+:root{
+ --mono:"JetBrains Mono","SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+ --v7c:#00e5ff;                      /* 青藍 */
+ --v7v:#a78bfa;                      /* 淡紫 */
+ --hl:rgba(0,229,255,.85);           /* 面板角落線（青） */
+ --hl2:rgba(167,139,250,.8);         /* 面板角落線（紫） */
+ /* 自訂屬性在宣告處就算好，所以 body.light 要整組重宣告 */
+ --cn:linear-gradient(var(--hl),var(--hl)) left 5px top 5px/13px 1.5px no-repeat,linear-gradient(var(--hl),var(--hl)) left 5px top 5px/1.5px 13px no-repeat,
+      linear-gradient(var(--hl2),var(--hl2)) right 5px top 5px/13px 1.5px no-repeat,linear-gradient(var(--hl2),var(--hl2)) right 5px top 5px/1.5px 13px no-repeat,
+      linear-gradient(var(--hl2),var(--hl2)) left 5px bottom 5px/13px 1.5px no-repeat,linear-gradient(var(--hl2),var(--hl2)) left 5px bottom 5px/1.5px 13px no-repeat,
+      linear-gradient(var(--hl),var(--hl)) right 5px bottom 5px/13px 1.5px no-repeat,linear-gradient(var(--hl),var(--hl)) right 5px bottom 5px/1.5px 13px no-repeat;
+ --grid:linear-gradient(rgba(0,229,255,.045) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgba(0,229,255,.045) 1px,transparent 1px) 0 0/16px 16px;
+ --glb:linear-gradient(160deg,rgba(10,20,42,.9),rgba(4,9,22,.93));
+ --v7line:linear-gradient(90deg,rgba(0,229,255,0),rgba(0,229,255,.9) 20%,rgba(167,139,250,.9) 80%,rgba(167,139,250,0));
+ --v7glint:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
+ --v7bd:rgba(0,229,255,.32);
+ --v7sh:0 0 0 1px rgba(0,229,255,.08),0 0 26px rgba(0,229,255,.14),inset 0 1px 0 rgba(255,255,255,.05),0 14px 40px rgba(0,0,0,.55);
+}
+body.light{
+ --hl:rgba(37,99,235,.5);
+ --hl2:rgba(14,165,233,.5);
+ --cn:linear-gradient(var(--hl),var(--hl)) left 5px top 5px/13px 1.5px no-repeat,linear-gradient(var(--hl),var(--hl)) left 5px top 5px/1.5px 13px no-repeat,
+      linear-gradient(var(--hl2),var(--hl2)) right 5px top 5px/13px 1.5px no-repeat,linear-gradient(var(--hl2),var(--hl2)) right 5px top 5px/1.5px 13px no-repeat,
+      linear-gradient(var(--hl2),var(--hl2)) left 5px bottom 5px/13px 1.5px no-repeat,linear-gradient(var(--hl2),var(--hl2)) left 5px bottom 5px/1.5px 13px no-repeat,
+      linear-gradient(var(--hl),var(--hl)) right 5px bottom 5px/13px 1.5px no-repeat,linear-gradient(var(--hl),var(--hl)) right 5px bottom 5px/1.5px 13px no-repeat;
+ --grid:linear-gradient(rgba(37,99,235,.035) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgba(37,99,235,.035) 1px,transparent 1px) 0 0/16px 16px;
+ --glb:linear-gradient(180deg,#ffffff,#f3f8ff);
+ --v7line:linear-gradient(90deg,rgba(37,99,235,0),rgba(37,99,235,.55) 20%,rgba(14,165,233,.55) 80%,rgba(14,165,233,0));
+ --v7glint:linear-gradient(90deg,transparent,rgba(37,99,235,.55),transparent);
+ --v7bd:rgba(37,99,235,.22);
+ --v7sh:0 0 0 1px rgba(37,99,235,.06),0 6px 20px rgba(15,23,42,.12);
+}
+
+@keyframes v70fade{from{opacity:0}to{opacity:1}}
+@keyframes v70glint{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(300%);opacity:0}}
+@keyframes v70radar{0%{transform:scale(.85);opacity:.95}70%{opacity:.22}100%{transform:scale(2.4);opacity:0}}
+@keyframes v70radarL{0%{transform:scale(.9);opacity:1}100%{transform:scale(3.2);opacity:0}}
+@keyframes v70br{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes v70dot{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ================= 1) 地圖四角 HUD 框＋中心準星（#hudf，fixed overlay） ================= */
+/* 注意：Leaflet 的 map pane 自己是 z-index 400 的堆疊層，所以 450 會在地圖之上、所有按鈕／面板（≥999）之下；
+   pointer-events:none，不擋任何點擊。準星在彈窗開著時隱藏（v68.js 加 body.v70pop）。 */
+#hudf{position:fixed;inset:0;z-index:450;pointer-events:none;animation:v70fade .8s ease-out both}
+#hudf .c{position:absolute;width:26px;height:26px;box-sizing:border-box;color:var(--v7c);border:0 solid currentColor;filter:drop-shadow(0 0 3px currentColor)}
+#hudf .tl{left:6px;top:6px;border-left-width:1.5px;border-top-width:1.5px}
+#hudf .tr{right:6px;top:6px;border-right-width:1.5px;border-top-width:1.5px;color:var(--v7v)}
+#hudf .bl{left:4px;bottom:4px;border-left-width:1.5px;border-bottom-width:1.5px;color:var(--v7v)}
+#hudf .br{right:6px;bottom:22px;border-right-width:1.5px;border-bottom-width:1.5px}  /* 避開右下角版權列 */
+/* 中心準星：中間留空、細線、半透明 */
+#hudf:before,#hudf:after{content:'';position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;opacity:.55;transition:opacity .2s}
+#hudf:before{background:linear-gradient(var(--v7c),var(--v7c)) 0 50%/9px 1px no-repeat,linear-gradient(var(--v7c),var(--v7c)) 100% 50%/9px 1px no-repeat,linear-gradient(var(--v7c),var(--v7c)) 50% 0/1px 9px no-repeat,linear-gradient(var(--v7c),var(--v7c)) 50% 100%/1px 9px no-repeat}
+#hudf:after{width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--v7v);box-shadow:0 0 6px var(--v7v)}
+body.v70pop #hudf:before,body.v70pop #hudf:after{opacity:0}
+body.light #hudf .c{color:rgba(37,99,235,.55);filter:none}
+body.light #hudf .tr,body.light #hudf .bl{color:rgba(14,165,233,.6)}
+body.light #hudf:before{opacity:.45;background:linear-gradient(#1e40af,#1e40af) 0 50%/9px 1px no-repeat,linear-gradient(#1e40af,#1e40af) 100% 50%/9px 1px no-repeat,linear-gradient(#1e40af,#1e40af) 50% 0/1px 9px no-repeat,linear-gradient(#1e40af,#1e40af) 50% 100%/1px 9px no-repeat}
+body.light #hudf:after{background:#1e40af;box-shadow:none;opacity:.5}
+@media (max-width:700px){
+ #hudf .c{width:22px;height:22px}
+ #hudf .tl{left:4px;top:4px}#hudf .tr{right:4px;top:4px}
+ #hudf .bl{left:4px;bottom:64px}#hudf .br{right:4px;bottom:64px} /* 在底部面板把手（58px）之上 */
+}
+
+/* ================= 2) 座標／縮放狀態列（#hudc） ================= */
+#hudc{position:fixed;left:14px;bottom:10px;z-index:1000;display:flex;align-items:center;gap:10px;height:24px;padding:0 10px;box-sizing:border-box;border-radius:8px;
+ font:600 11px/1 var(--mono);letter-spacing:.4px;white-space:nowrap;pointer-events:none;animation:v70fade .8s .2s ease-out both}
+#hudc .kv{display:inline-flex;align-items:baseline}
+#hudc em{font-style:normal;font-size:9.5px;letter-spacing:1px;color:var(--mu);margin-right:4px}
+#hudc b{display:inline-block;text-align:right;font-weight:700;font-variant-numeric:tabular-nums lining-nums;color:var(--ac)}
+#hcla{min-width:8ch}#hcln{min-width:9ch}#hcz{min-width:4ch}
+#hudc .dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--v7c);box-shadow:0 0 6px var(--v7c);animation:v70dot 2.4s ease-in-out infinite}
+body:not(.light) #hudc{background:rgba(6,12,26,.74);border:1px solid rgba(0,229,255,.35);box-shadow:0 0 14px rgba(0,229,255,.14),inset 0 0 10px rgba(0,229,255,.06)}
+body:not(.light) #hudc b{color:#7df3ff;text-shadow:0 0 8px rgba(0,229,255,.55)}
+body.light #hudc{background:rgba(255,255,255,.94)!important;border:1px solid rgba(37,99,235,.3)!important;box-shadow:0 2px 8px rgba(15,23,42,.12)!important}
+body.light #hudc b{color:#0b3b8c}body.light #hudc em{color:#475569}
+body.light #hudc .dot{background:#2563eb;box-shadow:none}
+/* 電腦：左下的提示燈泡與里 hover 小卡往上讓位，不和座標列重疊（靜態位置，不是動畫） */
+@media (min-width:701px){body #tipq{bottom:44px}#hov{bottom:44px}}
+/* 手機：#hudc 由 v68.js 放進頂部 #hud 當第二格（#hud 本來就是滿寬一列），縮寫成「25.02741 121.54321 Z16」 */
+@media (max-width:700px){
+ body>#hudc{visibility:hidden} /* 搬進 #hud 之前不顯示（v68.js 在第一次繪製前就會搬），避免看得到的位移 */
+ #hud #hudc{position:static;flex:1.6;min-width:0;height:auto;align-self:center;justify-content:center;gap:6px;padding:2px 6px;border:0;border-left:1px solid var(--bd);border-radius:0;
+  background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font-size:11.5px;animation:none}
+ #hud #hudc em{display:none}
+ #hud #hudc .kv:last-child em{display:inline;margin-right:0;font-size:11.5px;letter-spacing:0;color:var(--mu)}
+ #hud #hcz{min-width:2ch;text-align:left}
+ body.light #hud #hudc{background:none!important;border:0!important;border-left:1px solid #e5e7eb!important;box-shadow:none!important}
+}
+
+/* ================= 3) 里界 hover／選取 ================= */
+.leaflet-overlay-pane path.li-hov{stroke:#22e8ff;stroke-width:3px;stroke-opacity:1;filter:drop-shadow(0 0 3px rgba(0,229,255,.95)) drop-shadow(0 0 9px rgba(0,229,255,.45))}
+.leaflet-overlay-pane path.li-sel{stroke:#6ff6ff;stroke-width:3.2px;stroke-opacity:1;filter:drop-shadow(0 0 2px rgba(0,229,255,1)) drop-shadow(0 0 7px rgba(168,85,247,.85)) drop-shadow(0 0 16px rgba(168,85,247,.35))}
+/* 鎖定：選取時光暈由大收斂一次（只動 filter，0.7 秒、不重複，不閃里名） */
+@keyframes v70lock{0%{filter:drop-shadow(0 0 5px rgba(0,229,255,1)) drop-shadow(0 0 16px rgba(168,85,247,1)) drop-shadow(0 0 30px rgba(168,85,247,.7))}
+ 100%{filter:drop-shadow(0 0 2px rgba(0,229,255,1)) drop-shadow(0 0 7px rgba(168,85,247,.85)) drop-shadow(0 0 16px rgba(168,85,247,.35))}}
+body:not(.light) .leaflet-overlay-pane path.li-sel{animation:v70lock .7s ease-out 1 both}
+body.light .leaflet-overlay-pane path.li-hov{stroke:#0369a1;stroke-width:3px;filter:drop-shadow(0 0 2px rgba(3,105,161,.45))}
+body.light .leaflet-overlay-pane path.li-sel{stroke:#1e40af;stroke-width:3.2px;filter:drop-shadow(0 0 1.5px rgba(30,64,175,.6)) drop-shadow(0 0 5px rgba(14,165,233,.35))}
+
+/* ================= 4) 雷達脈衝：拜票點 .cv-mk、行程點 .td-mk（與舊 .seq-mk） ================= */
+.cv-mk:before,.cv-mk:after{inset:-3px;border-radius:9px;border:1.5px solid rgba(0,229,255,.9);box-shadow:0 0 8px rgba(0,229,255,.55),inset 0 0 6px rgba(0,229,255,.3);animation:v70radar 2.6s cubic-bezier(.2,.6,.3,1) infinite}
+.cv-mk:after{animation-delay:1.3s}
+.cv-mk.apx:before,.cv-mk.apx:after{border-color:rgba(255,61,242,.9);box-shadow:0 0 8px rgba(255,61,242,.5)}
+.cv-mk.sel{transform:scale(1.28);box-shadow:0 0 0 2px #fff,0 0 18px #00e5ff,0 0 30px rgba(168,85,247,.7)!important}
+.cv-mk.sel:before,.cv-mk.sel:after{border:2px solid #e9d5ff;box-shadow:0 0 12px rgba(168,85,247,.85),inset 0 0 8px rgba(0,229,255,.5);animation-name:v70radarL;animation-duration:2s}
+.cv-mk.sel:after{animation-delay:1s}
+body.light .cv-mk:before,body.light .cv-mk:after{border-color:rgba(37,99,235,.7);box-shadow:none}
+body.light .cv-mk.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #1d4ed8,0 2px 8px rgba(15,23,42,.35)!important}
+body.light .cv-mk.sel:before,body.light .cv-mk.sel:after{border-color:#1d4ed8;box-shadow:none}
+
+.td-mk,.seq-mk{position:relative}
+.td-mk:before,.seq-mk:before,.td-mk:after{content:'';position:absolute;inset:-3px;border-radius:50%;pointer-events:none;box-sizing:border-box}
+.td-mk:before,.seq-mk:before{border:1.5px solid rgba(255,79,154,.85);box-shadow:0 0 8px rgba(255,79,154,.45);animation:v70radar 3s cubic-bezier(.2,.6,.3,1) infinite}
+.td-mk.tmr:before{border-color:rgba(59,155,255,.85);box-shadow:0 0 8px rgba(59,155,255,.45)}
+.seq-mk:before{border-color:rgba(0,229,255,.8);box-shadow:0 0 8px rgba(0,229,255,.4)}
+.td-mk.past:before,.td-mk.tl-dim:before{display:none}
+body:not(.light) .td-mk{box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 12px rgba(255,79,154,.55)}
+body:not(.light) .td-mk.tmr{box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 12px rgba(59,155,255,.55)}
+body:not(.light) .td-mk.past{box-shadow:0 1px 4px rgba(0,0,0,.5)}
+/* 今天進行中（now）：兩圈、更大更亮；下一場（nx）：虛線慢圈 */
+.td-mk.now:before,.td-mk.now:after{border:2px solid rgba(255,120,180,1);box-shadow:0 0 12px rgba(255,79,154,.8);animation:v70radarL 2.2s cubic-bezier(.2,.6,.3,1) infinite}
+.td-mk.now:after{animation-delay:1.1s}
+.td-mk.now{z-index:1}
+body:not(.light) .td-mk.now{box-shadow:0 0 0 2px #fff,0 0 18px rgba(255,79,154,.9)}
+.td-mk.nx:before{border-style:dashed;animation-duration:3.6s}
+/* 時間軸播到的點（v56 原本的 .tl-on 黃圈）：加黃色雷達圈 */
+.td-mk.tl-on:before{border:2px solid #ffd400;box-shadow:0 0 10px rgba(255,212,0,.8);animation-name:v70radarL;animation-duration:1.8s}
+body.light .td-mk:before,body.light .seq-mk:before{box-shadow:none}
+body.light .td-mk.now:before,body.light .td-mk.now:after{box-shadow:none;border-color:#be185d}
+/* 拖地圖時暫停（沿用既有 .leaflet-container.mv） */
+.leaflet-container.mv .td-mk:before,.leaflet-container.mv .td-mk:after,.leaflet-container.mv .seq-mk:before,.leaflet-container.mv .leaflet-popup-content-wrapper:after{animation-play-state:paused}
+
+/* ================= 5) 戰情室玻璃面板（彈窗、手機底部卡、#panel、問地圖結果、時間軸、行程清單） ================= */
+body:not(.light) :is(.leaflet-popup-content-wrapper,#sheet,#panel,#sr,#tdtl,#tdlist){
+ background:var(--cn),var(--grid),var(--glb)!important;border:1px solid var(--v7bd)!important;box-shadow:var(--v7sh)!important;
+ backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);color:var(--tx)}
+body.light :is(.leaflet-popup-content-wrapper,#sheet,#panel,#sr,#tdtl,#tdlist){
+ background:var(--cn),var(--grid),var(--glb)!important;border:1px solid var(--v7bd)!important;box-shadow:var(--v7sh)!important;color:#1f2937}
+@media (max-width:700px){
+ body:not(.light) #sheet{box-shadow:0 -1px 0 rgba(0,229,255,.5),0 0 26px rgba(0,229,255,.12),0 -10px 30px rgba(0,0,0,.5)!important;border-bottom:0!important}
+ body.light #sheet{box-shadow:0 -1px 0 rgba(37,99,235,.25),0 -4px 18px rgba(15,23,42,.12)!important;border-bottom:0!important}
+}
+body:not(.light) .leaflet-popup-tip{background:rgba(6,12,26,.93);border:1px solid var(--v7bd)}
+/* 頂部流動光條：::before 是靜態漸層線，::after 是一小段亮點由左滑到右（只動 transform／opacity，不會超出邊界） */
+.leaflet-popup-content-wrapper,#sr{position:relative}
+:is(.leaflet-popup-content-wrapper,#sheet,#panel,#sr,#tdtl,#tdlist):before{content:'';position:absolute;left:14px;right:14px;top:0;height:2px;border-radius:2px;background:var(--v7line);pointer-events:none;z-index:3}
+:is(.leaflet-popup-content-wrapper,#sheet,#panel,#sr,#tdtl,#tdlist):after{content:'';position:absolute;left:0;top:0;width:25%;height:2px;background:var(--v7glint);pointer-events:none;z-index:3;opacity:0;animation:v70glint 3.6s ease-in-out infinite}
+#panel:after{animation-delay:.6s}#tdtl:after{animation-delay:1.2s}#tdlist:after{animation-delay:1.8s}
+body:not(.light) #panel h3{color:#7df3ff;text-shadow:0 0 12px rgba(0,229,255,.55)}
+
+/* ================= 6) KPI 數據卡（點里彈窗／手機底部卡；結構由 v61-votes.js 產生） ================= */
+.leaflet-popup-content .dc{min-width:244px}
+.dc .dc-li{font-size:16px;letter-spacing:.6px}
+body:not(.light) .dc .dc-li{color:#eafcff;text-shadow:0 0 10px rgba(0,229,255,.45)}
+.dc .kp-sub{font-size:12px;color:var(--mu)}
+.swv-pop{border-top:1px solid var(--v7bd)!important}
+.swv-pop .swv-h{font-family:inherit;font-size:11px;letter-spacing:2px;color:var(--mu)}
+/* 每一年一格 */
+.swv-pop .swv-yr{padding:5px 8px 6px;margin:5px 0;border-radius:9px;border:1px solid rgba(0,229,255,.14);background:rgba(0,229,255,.035)}
+.swv-pop .swv-yr .k{color:var(--ac)}
+/* 2026 主 KPI */
+.swv-pop .swv-yr.kp-hero{padding:8px 10px 10px;border-color:rgba(0,229,255,.38);background:linear-gradient(135deg,rgba(0,229,255,.11),rgba(167,139,250,.11));box-shadow:inset 0 0 18px rgba(0,229,255,.08),0 0 14px rgba(0,229,255,.08)}
+.swv-pop .swv-yr.kp-hero .pc{font:800 28px/1.05 var(--mono);letter-spacing:-.5px;color:#f3efff;text-shadow:0 0 14px rgba(167,139,250,.65),0 0 2px rgba(255,255,255,.6)}
+.swv-pop .swv-yr.kp-hero .vn{flex-basis:100%;margin-top:3px}
+/* 進度條：刻度＋發光（顏色仍是 shareRamp，由 JS 依原本色階填） */
+.swv-pop .swv-m{position:relative;height:6px;margin-top:5px;box-shadow:inset 0 0 0 1px rgba(0,229,255,.16)}
+.swv-pop .kp-hero .swv-m{height:9px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,229,255,.25),0 0 10px rgba(167,139,250,.35)}
+.swv-pop .swv-m s{filter:saturate(1.25) brightness(1.12)}
+.swv-pop .swv-m .kp-tk{position:absolute;inset:0;display:block;text-decoration:none;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.32) calc(10% - 1px) 10%)}
+/* 升降 badge（升紅、降綠，與既有箭頭顏色語彙一致） */
+.kp-ds{display:flex;flex-wrap:wrap;gap:5px 6px;margin:7px 0 5px}
+.kp-ds br{display:none}
+.kp-b{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid;font-size:12px;font-weight:700;line-height:1.55;font-variant-numeric:tabular-nums}
+.kp-b.up{color:#ffb3b3;background:rgba(211,47,47,.16);border-color:rgba(255,99,99,.5);box-shadow:0 0 10px rgba(255,80,80,.18)}
+.kp-b.up .swv-up{color:#ff6b6b}
+.kp-b.down{color:#a7f0c0;background:rgba(46,125,50,.18);border-color:rgba(76,201,110,.5);box-shadow:0 0 10px rgba(76,201,110,.16)}
+.kp-b.down .swv-down{color:#5be38a}
+.kp-b.flat{color:var(--tx);background:var(--in);border-color:var(--bd)}
+.kp-abc{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--in);margin-bottom:4px}
+.kp-to{font-size:12px;color:var(--mu);padding-top:4px;border-top:1px dashed var(--v7bd)}
+.kp-to .swv-up{color:#ff6b6b}.kp-to .swv-down{color:#5be38a}
+/* 淺色 KPI：深色字＋淡冰藍，沒有紫光 */
+body.light .swv-pop .swv-yr{border-color:#dbe7f7;background:#f6faff}
+body.light .swv-pop .swv-yr .k{color:#1d4ed8}
+body.light .swv-pop .swv-yr.kp-hero{border-color:rgba(37,99,235,.35);background:linear-gradient(135deg,#eef6ff,#f4f8ff);box-shadow:none}
+body.light .swv-pop .swv-yr.kp-hero .pc{color:#1e1b4b;text-shadow:none}
+body.light .swv-pop .swv-m{box-shadow:inset 0 0 0 1px rgba(15,23,42,.12)}
+body.light .swv-pop .kp-hero .swv-m{box-shadow:inset 0 0 0 1px rgba(15,23,42,.15)}
+body.light .swv-pop .swv-m s{filter:none}
+body.light .swv-pop .swv-m .kp-tk{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.75) calc(10% - 1px) 10%)}
+body.light .kp-b{box-shadow:none}
+body.light .kp-b.up{color:#991b1b;background:#fdecec;border-color:#f5b5b5}body.light .kp-b.up .swv-up{color:#D32F2F}
+body.light .kp-b.down{color:#14532d;background:#e8f5e9;border-color:#a5d6a7}body.light .kp-b.down .swv-down{color:#2E7D32}
+body.light .kp-b.flat{color:#1f2937;background:#f1f5f9;border-color:#cbd5e1}
+body.light .kp-abc{background:#f1f5f9}
+body.light .kp-to{color:#475569}body.light .kp-to .swv-up{color:#D32F2F}body.light .kp-to .swv-down{color:#2E7D32}
+
+/* ================= 7) 搜尋框、圖層膠囊、右側工具列：HUD 控台 ================= */
+body:not(.light) #sq{background:var(--grid),rgba(6,12,26,.8);border:1px solid rgba(0,229,255,.4);box-shadow:0 0 0 1px rgba(0,229,255,.06),0 0 16px rgba(0,229,255,.14),inset 0 0 12px rgba(0,229,255,.06),0 8px 26px rgba(0,0,0,.4)}
+body:not(.light) #sq:focus{border-color:#00e5ff;box-shadow:0 0 0 3px rgba(0,229,255,.2),0 0 24px rgba(0,229,255,.38),inset 0 0 12px rgba(0,229,255,.08)}
+body:not(.light) #sq::placeholder{color:#7f9bb8}
+body.light #sq{border:1px solid rgba(37,99,235,.3)!important;box-shadow:0 2px 10px rgba(15,23,42,.1)!important}
+body.light #sq:focus{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.2),0 2px 10px rgba(15,23,42,.1)!important}
+
+body:not(.light) #chips{border:1px solid rgba(0,229,255,.32);box-shadow:0 0 16px rgba(0,229,255,.1),inset 0 0 10px rgba(0,229,255,.05),0 8px 24px rgba(0,0,0,.35)}
+body:not(.light) #chips button:not(.on){border-color:rgba(0,229,255,.3);background:rgba(0,229,255,.05);opacity:.72}
+#chips button{transition:box-shadow .2s,opacity .2s,background-color .2s}
+body:not(.light) #chips button.on{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 10px rgba(255,255,255,.3)}
+body:not(.light) #chip-cv.on{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 10px rgba(244,63,94,.75)}
+body:not(.light) #chip-td.on{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 10px rgba(255,79,154,.7)}
+body:not(.light) #chip-td.on.tmr{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 10px rgba(59,155,255,.7)}
+body.light #chips{border:1px solid rgba(37,99,235,.22)!important}
+body.light #chips button.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(37,99,235,.45)}
+
+body:not(.light) #tools button{border:1px solid rgba(0,229,255,.38);box-shadow:inset 0 0 10px rgba(0,229,255,.08),0 0 12px rgba(0,229,255,.12),0 6px 18px rgba(0,0,0,.35);transition:box-shadow .2s,border-color .2s}
+body:not(.light) #tools button:hover{border-color:#00e5ff;box-shadow:inset 0 0 12px rgba(0,229,255,.15),0 0 18px rgba(0,229,255,.5)}
+/* 啟用中：主題鈕（深色＝科技底圖啟用）、面板開著的 ☰、定位追蹤中 */
+body:not(.light) #tools #bth,body:not(.light) #panel:not(.collapsed)~#tools #bpn,body:not(.light) #tools button.on{border-color:#c4b5fd;box-shadow:inset 0 0 12px rgba(167,139,250,.2),0 0 16px rgba(167,139,250,.55)}
+body.light #tools button{border:1px solid rgba(37,99,235,.25)!important}
+body.light #panel:not(.collapsed)~#tools #bpn,body.light #tools button.on{border-color:#2563eb!important;box-shadow:0 0 0 2px rgba(37,99,235,.25)!important}
+body:not(.light) .leaflet-bar,body:not(.light) .leaflet-control-layers{border-color:rgba(0,229,255,.38)!important;box-shadow:0 0 12px rgba(0,229,255,.14),0 4px 16px rgba(0,0,0,.35)!important}
+
+/* ================= 8) 時間軸：發光軌道、目前行程呼吸光框 ================= */
+#tdtl input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+#tdtl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.25) calc(10% - 1px) 10%),linear-gradient(90deg,rgba(255,79,154,.55),rgba(167,139,250,.55));
+ box-shadow:0 0 8px rgba(255,79,154,.35),inset 0 0 0 1px rgba(255,255,255,.15)}
+#tdtl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#fff0f7;border:2px solid #ff4f9a;box-shadow:0 0 10px rgba(255,79,154,.9)}
+#tdtl input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(255,79,154,.3),rgba(167,139,250,.3));box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+#tdtl input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:linear-gradient(90deg,#ff4f9a,#c084fc);box-shadow:0 0 8px rgba(255,79,154,.6)}
+#tdtl input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff0f7;border:2px solid #ff4f9a;box-shadow:0 0 10px rgba(255,79,154,.9)}
+#tdtl.tmr input[type=range]::-webkit-slider-runnable-track{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.25) calc(10% - 1px) 10%),linear-gradient(90deg,rgba(59,155,255,.55),rgba(0,229,255,.55));box-shadow:0 0 8px rgba(59,155,255,.4),inset 0 0 0 1px rgba(255,255,255,.15)}
+#tdtl.tmr input[type=range]::-webkit-slider-thumb{background:#eef6ff;border-color:#3b9bff;box-shadow:0 0 10px rgba(59,155,255,.9)}
+#tdtl.tmr input[type=range]::-moz-range-progress{background:linear-gradient(90deg,#3b9bff,#00e5ff);box-shadow:0 0 8px rgba(59,155,255,.6)}
+#tdtl.tmr input[type=range]::-moz-range-thumb{background:#eef6ff;border-color:#3b9bff;box-shadow:0 0 10px rgba(59,155,255,.9)}
+body.light #tdtl input[type=range]::-webkit-slider-runnable-track{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(15,23,42,.15) calc(10% - 1px) 10%),#e0ecff;box-shadow:inset 0 0 0 1px #9ec5ff}
+body.light #tdtl input[type=range]::-webkit-slider-thumb{background:#fff;border:3px solid #d6336c;box-shadow:0 1px 3px rgba(15,23,42,.3)}
+body.light #tdtl.tmr input[type=range]::-webkit-slider-thumb{border-color:#1971c2}
+body.light #tdtl input[type=range]::-moz-range-track{background:#e0ecff;box-shadow:inset 0 0 0 1px #9ec5ff}
+body.light #tdtl input[type=range]::-moz-range-progress{background:#d6336c;box-shadow:none}
+body.light #tdtl.tmr input[type=range]::-moz-range-progress{background:#1971c2}
+body.light #tdtl input[type=range]::-moz-range-thumb{background:#fff;border:3px solid #d6336c;box-shadow:0 1px 3px rgba(15,23,42,.3)}
+body.light #tdtl.tmr input[type=range]::-moz-range-thumb{border-color:#1971c2}
+#tdtl .hm{font-variant-numeric:tabular-nums lining-nums}
+body:not(.light) #tdtl button:not(.dy){border-color:rgba(0,229,255,.3);background:rgba(0,229,255,.06)}
+body:not(.light) #tdtl .dy{box-shadow:0 0 10px rgba(255,79,154,.5)}
+body:not(.light) #tdtl.tmr .dy{box-shadow:0 0 10px rgba(59,155,255,.5)}
+/* 目前播放到的行程（.it.act）與清單中今天進行中的行程（.td-li.now）：靜態描邊＋呼吸光框（偽元素只動 opacity） */
+#tdtl .r2 .it.act,.td-li.now{position:relative;box-sizing:border-box;border-radius:8px;background:rgba(0,229,255,.08);box-shadow:inset 0 0 0 1px rgba(0,229,255,.55)}
+#tdtl .r2 .it.act{padding:2px 6px;margin:2px 0}
+#tdtl .r2 .it.act:after,.td-li.now:after{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 0 1.5px #00e5ff,inset 0 0 12px rgba(0,229,255,.35);animation:v70br 2.4s ease-in-out infinite}
+.td-li.nx{border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,229,255,.3)}
+body.light #tdtl .r2 .it.act,body.light .td-li.now{background:#eaf3ff;box-shadow:inset 0 0 0 1.5px #2563eb}
+body.light #tdtl .r2 .it.act:after,body.light .td-li.now:after{box-shadow:inset 0 0 0 2.5px rgba(37,99,235,.35)}
+body.light .td-li.nx{box-shadow:inset 0 0 0 1px rgba(37,99,235,.35)}
+
+/* ================= 9) 減少動態 ================= */
+@media (prefers-reduced-motion:reduce){
+ #hudf,#hudc{animation:none!important}
+ #hudc .dot{animation:none!important}
+ :is(.leaflet-popup-content-wrapper,#sheet,#panel,#sr,#tdtl,#tdlist):after{animation:none!important;display:none}
+ .leaflet-overlay-pane path.li-sel{animation:none!important}
+ .cv-mk:before,.cv-mk:after{animation:none!important;opacity:0} /* index.html 原本就這樣關；v70 的覆寫在後面載入，這裡再確保一次 */
+ .td-mk:before,.td-mk:after,.seq-mk:before{animation:none!important;opacity:0}
+ /* 只留靜態光暈／選中描邊 */
+ .td-mk.now:before,.td-mk.tl-on:before{opacity:1;transform:scale(1.35)}
+ .cv-mk.sel{outline:2px solid #00e5ff;outline-offset:3px}
+ body.light .cv-mk.sel{outline-color:#1d4ed8}
+ #tdtl .r2 .it.act:after,.td-li.now:after{animation:none!important;opacity:1}
+ #hudf:before,#hudf:after{transition:none}
+ #chips button,#tools button{transition:none!important}
+}

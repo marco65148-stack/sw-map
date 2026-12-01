@@ -1,0 +1,121 @@
+/* v73：點里彈窗 2022 → 2026 曲線圖（v73.js 產生 SVG）。在 v72.css 之後載入。
+   深色：霓虹青漸層發光面積、克制光暈。淺色：瑞士精密藍圖（深海藍曲線、電光青面積、高對比刻度）。
+   8px 格線：圖卡內距 8px、圖與圖之間 8px。進場：描線＋面積展開＋節點點亮，約 500ms，只跑一次；
+   prefers-reduced-motion 時全部關掉，直接顯示最終曲線與最終數字。 */
+
+/* ---------- 讀數列：2022｜2026 左右兩格（文字與數字不變） ---------- */
+.v73-rd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px;margin:0 0 8px}
+.v73-rd .swv-yr{display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;min-width:0}
+.v73-rd .swv-yr.y2022{padding:8px 10px 8px!important;border:1px solid var(--k-line)!important;border-radius:10px!important}
+.v73-rd .swv-yr.kp-hero{margin-top:0!important}
+.v73-rd .swv-yr.y2022 .pc{font:600 18px/1.1 var(--mono);letter-spacing:-.4px}
+.v73-rd .swv-yr.kp-hero .pc{font-size:24px}
+.v73-rd .swv-yr .vn{flex-basis:100%;margin-top:4px}
+
+/* ---------- 圖卡 ---------- */
+.v73-c{position:relative;margin:0 0 8px;padding:8px 8px 6px;border:1px solid var(--k-line);border-radius:10px;overflow:hidden;
+ background:
+  linear-gradient(rgba(148,163,184,.055) 1px,transparent 1px) 0 0/8px 8px,
+  linear-gradient(90deg,rgba(148,163,184,.055) 1px,transparent 1px) 0 0/8px 8px,
+  linear-gradient(180deg,rgba(34,211,238,.035),rgba(15,23,42,0) 60%)}
+.v73-c:before{content:'';position:absolute;left:8px;right:8px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.55),rgba(167,139,250,.35),transparent)}
+.v73-svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* 文字 */
+.v73-svg text{font-family:var(--mono);fill:var(--mu)}
+.v73-svg .ti{font:600 9.5px var(--sans);letter-spacing:.6px;fill:var(--tx)}
+.v73-svg .ti .dl{font:600 9px var(--mono);letter-spacing:0}
+.v73-svg .dl.up{fill:var(--k-up)}.v73-svg .dl.down{fill:var(--k-dn)}.v73-svg .dl.flat{fill:var(--mu)}
+.v73-svg .tl{font-size:7px;text-anchor:end;opacity:.85}
+.v73-svg .yr{font-size:7.5px;text-anchor:middle;letter-spacing:.4px}
+.v73-svg .vl{font-size:10px;font-weight:600;fill:var(--tx);paint-order:stroke;stroke:rgba(10,15,26,.85);stroke-width:2.5px;stroke-linejoin:round}
+.v73-svg .vl.v22{text-anchor:start;fill:#cbd5e1}
+.v73-svg .vl.v26{text-anchor:end;font-size:10.5px;fill:#f8fafc}
+
+/* 格線 */
+.v73-svg .gd{stroke:rgba(148,163,184,.14);stroke-width:.6}
+.v73-svg .gd.z{stroke:rgba(148,163,184,.32)}
+.v73-svg .gx{stroke:rgba(103,232,249,.22);stroke-width:.6;stroke-dasharray:1 2}
+.v73-svg .sp{stroke:rgba(148,163,184,.16);stroke-width:.6}
+
+/* 基準線：行政區平均＝虛線、全選區平均＝點線（較細） */
+.v73-svg .bl line{fill:none;stroke-linecap:round}
+.v73-svg .bl.d line{stroke:#cbd5e1;stroke-width:1.1;stroke-dasharray:4 3;opacity:.8}
+.v73-svg .bl.a line{stroke:#94a3b8;stroke-width:.9;stroke-dasharray:1 2.4;opacity:.85}
+.v73-svg .bl.d circle{fill:#cbd5e1;opacity:.8}
+.v73-svg .bl.a circle{fill:#94a3b8;opacity:.85}
+
+/* 本里曲線、面積、節點 */
+.v73-svg .ln{fill:none;stroke:#67e8f9;stroke-width:2;stroke-linecap:round;stroke-dasharray:100 100;filter:drop-shadow(0 0 2.5px rgba(34,211,238,.6))}
+.v73-svg .s0{stop-color:#22d3ee;stop-opacity:.34}
+.v73-svg .s1{stop-color:#818cf8;stop-opacity:0}
+.v73-svg .nd{stroke-width:1.6;transform-box:fill-box;transform-origin:center}
+.v73-svg .n22{fill:#0b1220;stroke:#94a3b8}
+.v73-svg .n26{fill:#67e8f9;stroke:#0b1220}
+.v73-svg .hl{fill:rgba(34,211,238,.16);stroke:rgba(103,232,249,.45);stroke-width:.6;transform-box:fill-box;transform-origin:center}
+
+/* 圖例（文字一律用文字色；線樣只是識別） */
+.v73-lg{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font:500 10.5px/1.5 var(--sans);color:var(--mu)}
+.v73-lg .k{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.v73-lg i{display:inline-block;width:16px;height:0;border-top:2px solid #67e8f9}
+.v73-lg i.li{box-shadow:0 0 4px rgba(34,211,238,.6)}
+.v73-lg i.d{border-top:1.5px dashed #cbd5e1}
+.v73-lg i.a{border-top:1.5px dotted #94a3b8}
+.v73-lg .ax{margin-left:auto;font:500 9.5px/1.5 var(--mono);opacity:.85}
+
+/* ---------- 淺色：精密藍圖 ---------- */
+body.light .v73-c{border-color:rgba(15,23,42,.14);background:
+  linear-gradient(rgba(3,105,161,.07) 1px,transparent 1px) 0 0/8px 8px,
+  linear-gradient(90deg,rgba(3,105,161,.07) 1px,transparent 1px) 0 0/8px 8px,#fbfdff}
+body.light .v73-c:before{background:linear-gradient(90deg,transparent,#0891b2,#0b3a6e,transparent);opacity:.7}
+body.light .v73-svg text{fill:#475569}
+body.light .v73-svg .ti{fill:#0b1f3a}
+body.light .v73-svg .vl{fill:#0b1f3a;stroke:rgba(255,255,255,.92)}
+body.light .v73-svg .vl.v22{fill:#334155}
+body.light .v73-svg .vl.v26{fill:#0b1f3a}
+body.light .v73-svg .gd{stroke:rgba(15,23,42,.1)}
+body.light .v73-svg .gd.z{stroke:rgba(15,23,42,.4)}
+body.light .v73-svg .gx{stroke:rgba(3,105,161,.35)}
+body.light .v73-svg .sp{stroke:rgba(15,23,42,.12)}
+body.light .v73-svg .bl.d line{stroke:#334155;opacity:.85}
+body.light .v73-svg .bl.d circle{fill:#334155}
+body.light .v73-svg .bl.a line{stroke:#64748b;opacity:.9}
+body.light .v73-svg .bl.a circle{fill:#64748b}
+body.light .v73-svg .ln{stroke:#0b3a6e;stroke-width:2.2;filter:none}
+body.light .v73-svg .s0{stop-color:#06b6d4;stop-opacity:.3}
+body.light .v73-svg .s1{stop-color:#06b6d4;stop-opacity:0}
+body.light .v73-svg .n22{fill:#fff;stroke:#0b3a6e}
+body.light .v73-svg .n26{fill:#0b3a6e;stroke:#fff}
+body.light .v73-svg .hl{fill:rgba(6,182,212,.18);stroke:rgba(8,145,178,.55)}
+body.light .v73-lg{color:#334155}
+body.light .v73-lg i{border-top-color:#0b3a6e}
+body.light .v73-lg i.li{box-shadow:none}
+body.light .v73-lg i.d{border-top-color:#334155}
+body.light .v73-lg i.a{border-top-color:#64748b}
+body.light .v73-rd .swv-yr.y2022{border-color:rgba(15,23,42,.12)!important;background:#fff!important}
+
+/* ---------- 進場（一次，約 500ms） ---------- */
+.v73-svg .ln{animation:v73draw .5s cubic-bezier(.2,.8,.2,1) both}
+.v73-svg .ar{animation:v73wipe .5s cubic-bezier(.2,.8,.2,1) both}
+.v73-svg .bl{animation:v73fade .4s .08s ease-out both}
+.v73-svg .nd,.v73-svg .hl{animation:v73pop .28s .4s cubic-bezier(.2,.8,.2,1) both}
+.v73-svg .n22{animation-delay:.04s}
+.v73-svg .vl{animation:v73fade .25s .42s ease-out both}
+@keyframes v73draw{from{stroke-dashoffset:100}}
+@keyframes v73wipe{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes v73fade{from{opacity:0}}
+@keyframes v73pop{from{transform:scale(0);opacity:0}}
+
+/* ---------- 手機底部卡 ---------- */
+@media (max-width:700px){
+ #sbody .v73-svg .vl{font-size:9.5px}
+ #sbody .v73-rd .swv-yr.kp-hero .pc{font-size:22px}
+}
+@media (max-width:360px){
+ .v73-rd{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---------- 減少動態：直接顯示最終曲線與數字 ---------- */
+@media (prefers-reduced-motion:reduce){
+ .v73-svg .ln,.v73-svg .ar,.v73-svg .bl,.v73-svg .nd,.v73-svg .hl,.v73-svg .vl{animation:none!important}
+}

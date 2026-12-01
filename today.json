@@ -1,31 +1,6 @@
 {
- "updated": "2026-11-30T18:50+08:00",
+ "updated": "2026-12-01T18:51+08:00",
  "days": [
-  {
-   "date": "2026-11-30",
-   "events": [
-    {
-     "start": "",
-     "end": "",
-     "title": "林文龍 書田開刀",
-     "place": "",
-     "address": "",
-     "lat": null,
-     "lng": null,
-     "note": ""
-    },
-    {
-     "start": "18:00",
-     "end": "19:00",
-     "title": "A興光里巡守隊及環保志工餐會",
-     "place": "靚點餐廳",
-     "address": "靚點餐廳",
-     "lat": null,
-     "lng": null,
-     "note": ""
-    }
-   ]
-  },
   {
    "date": "2026-12-01",
    "events": [
@@ -77,6 +52,61 @@
      "address": "敦化南路二段168號",
      "lat": 25.024174,
      "lng": 121.548359,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "events": [
+    {
+     "start": "08:50",
+     "end": "09:50",
+     "title": "🔺余廖秋紛告別式",
+     "place": "板橋殯儀館 崇仁廳",
+     "address": "",
+     "lat": null,
+     "lng": null,
+     "note": ""
+    },
+    {
+     "start": "10:00",
+     "end": "11:00",
+     "title": "🔺景美市場謝票",
+     "place": "",
+     "address": "",
+     "lat": null,
+     "lng": null,
+     "note": ""
+    },
+    {
+     "start": "11:00",
+     "end": "12:00",
+     "title": "🔺興德市場謝票+興隆市場",
+     "place": "",
+     "address": "",
+     "lat": null,
+     "lng": null,
+     "note": ""
+    },
+    {
+     "start": "14:00",
+     "end": "15:00",
+     "title": "延吉街 謝票 周信良",
+     "place": "",
+     "address": "",
+     "lat": null,
+     "lng": null,
+     "note": ""
+    },
+    {
+     "start": "18:30",
+     "end": "19:30",
+     "title": "🔺消防之友會理監事會議",
+     "place": "",
+     "address": "",
+     "lat": null,
+     "lng": null,
      "note": ""
     }
    ]

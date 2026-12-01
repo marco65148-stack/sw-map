@@ -405,8 +405,9 @@ body.light .leaflet-container .li-lb.hv .li-sw b{border-color:#0369a1;color:#036
 body.light .leaflet-container .li-lb.on{color:#0f172a}
 body.light .leaflet-container .li-lb.on .li-sw b{background:#0369a1;color:#fff;border-color:#0369a1;box-shadow:0 0 0 2px rgba(3,105,161,.18)}
 /* 縮放收斂（沿用 .lz12–.lz16） */
-.lz12 .li-lb{display:none}
-.lz13 .li-lb{font-size:10px}.lz13 .li-name{display:none}
+/* v72：拿掉「.lz12 .li-lb{display:none}」與「.lz13 .li-name{display:none}」——那兩條讓預設比例看不到里名。
+   低縮放改由 v72.js 依標籤重疊做疏密（.v72-hide），字級與描邊在 v72.css。 */
+.lz13 .li-lb{font-size:10px}
 .lz14 .li-lb{font-size:11px}
 .lz15 .li-lb{font-size:12px}
 .lz16 .li-lb{font-size:13px}

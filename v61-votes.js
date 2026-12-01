@@ -121,7 +121,17 @@
     const cols = row.as === "↑" ? ramp.upColors : ramp.downColors;
     return binColor(abs, ramp.breaksAbs, cols);
   }
+  /* v72：淺色模式填色較透明（z≤13 0.32 → z≥17 0.12），讓底圖路名與里名透出來；深色模式維持原本 0.5 → 0.18。
+     只改透明度，shareRamp breaks／顏色計算不變。切換日夜時 v72.js 會重套樣式。 */
+  function isLight() {
+    return document.body.classList.contains("light");
+  }
   function fillOpacity(z) {
+    if (isLight()) {
+      if (z <= 13) return 0.32;
+      if (z >= 17) return 0.12;
+      return Math.round((0.32 - (z - 13) * (0.32 - 0.12) / 4) * 1000) / 1000;
+    }
     if (z <= 13) return 0.5;
     if (z >= 17) return 0.18;
     return Math.round((0.5 - (z - 13) * (0.5 - 0.18) / 4) * 1000) / 1000;
@@ -141,7 +151,8 @@
     if (mode === "sw22") fill = binColor(row.s22, SWV.meta.shareRamp.breaks, SWV.meta.shareRamp.colors);
     else if (mode === "swd") fill = deltaColor(row);
     else fill = binColor(row.s26, SWV.meta.shareRamp.breaks, SWV.meta.shareRamp.colors);
-    const s = { fillColor: fill, fillOpacity: fillOpacity(z), color: "rgba(255,255,255,.75)", weight: 1 };
+    /* v72：淺色模式里界改深石板細線（藍圖感，白線在淺色底圖上看不到）；深色維持白線 */
+    const s = { fillColor: fill, fillOpacity: fillOpacity(z), color: isLight() ? "rgba(15,23,42,.42)" : "rgba(255,255,255,.75)", weight: 1 };
     if (z >= 16) s.weight = 0.8;
     return s;
   }
@@ -173,7 +184,8 @@
       "</div></div>" +
       '<div class="kp-ds"><span class="kp-b ' + dir(row.as) + '">得票率 ' + shareDeltaText(row) + "</span><br>" +
       '<span class="kp-b ' + dir(row.av) + '">得票數 ' + voteDeltaText(row) + "</span></div>" +
-      '<div class="kp-abc"><span class="swv-nw">2022 得票率 ABC：' + row.a22 + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + row.a26 + "（區內第" + row.k26 + "）</span></div>" +
+      trend(row, dir) +
+      '<div class="kp-abc"><span class="swv-nw">2022 得票率 ABC：' + grade(row.a22) + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + grade(row.a26) + "（區內第" + row.k26 + "）</span></div>" +
       '<div class="kp-to">投票率：2022 ' + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow +
       '<span class="v71-to" aria-hidden="true">' + toBar("22", row.t22) + toBar("26", row.t26) + "</span></div></div>"
     );
@@ -200,12 +212,49 @@
       return '<path class="tr ' + cls + '" d="' + dd + '" pathLength="100"/>' +
         '<path class="v ' + cls + '" d="' + dd + '" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="' + off(s) + '"' + (col ? ' style="stroke:' + col + '"' : "") + "/>";
     };
+    /* v72：外圈精密刻度環（同一把尺 0→meterMax：每 5% 一小刻、每 25% 一大刻）＋ 2026 數值端點指示點；中央數字加 .cu 一起翻動（data-fin 為最終值） */
+    const k26 = Number(meter(row.s26)), a26 = (150 + 240 * k26) * Math.PI / 180;
     return '<div class="v71-g ' + d + '" aria-hidden="true"><svg viewBox="0 0 80 64">' +
+      '<path class="sc" d="' + ticks(false) + '"/><path class="sc mj" d="' + ticks(true) + '"/>' +
       '<path class="tk" d="' + arcD(29) + '" pathLength="100"/>' +
       arc("o", ro, row.s26, shareColor(row.s26)) +
       arc("n", ri, row.s22, null) +
-      '<text class="dv" x="40" y="40">' + dt + '</text><text class="du" x="40" y="51">百分點</text></svg>' +
+      '<circle class="nd" cx="' + (40 + 33 * Math.cos(a26)).toFixed(2) + '" cy="' + (40 + 33 * Math.sin(a26)).toFixed(2) + '" r="2.4" style="stroke:' + shareColor(row.s26) + '"/>' +
+      '<text class="dv cu" x="40" y="40">' + dt + '</text><text class="du" x="40" y="51">百分點</text></svg>' +
       '<small class="v71-gl"><i class="o" style="background:' + shareColor(row.s26) + '"></i>2026<i class="n"></i>2022</small></div>';
+  }
+  function ticks(major) {
+    let d = "";
+    for (let i = 0; i <= 20; i++) {
+      const mj = i % 5 === 0;
+      if (mj !== major) continue;
+      const a = (150 + 240 * i / 20) * Math.PI / 180, r0 = mj ? 35.6 : 37, r1 = 39.4;
+      d += "M" + (40 + r0 * Math.cos(a)).toFixed(2) + " " + (40 + r0 * Math.sin(a)).toFixed(2) +
+        "L" + (40 + r1 * Math.cos(a)).toFixed(2) + " " + (40 + r1 * Math.sin(a)).toFixed(2);
+    }
+    return d;
+  }
+  /* v72：A／B／C 分級徽章（文字仍是同一個字母，只多包一層 class） */
+  function grade(l) {
+    if (!l) return "";
+    return '<b class="v72-gr g' + l + '">' + l + "</b>";
+  }
+  /* v72：2022→2026 趨勢（啞鈴圖）。純視覺：空心點＝2022、實心點＝2026，連線顏色＝方向（升紅、降綠）。
+     得票率用兩屆共用的尺（0→meterMax，與細條／儀表同一把尺）；投票率用固定 40–90% 的尺，兩端都標出刻度值，不誇大。 */
+  function trend(row, dir) {
+    meter(0);
+    const lane = function (lb, a, b, lo, hi, dd, ax) {
+      const p = function (v) { return Math.max(0, Math.min(100, (Number(v) - lo) / (hi - lo) * 100)); };
+      const pa = p(a), pb = p(b), l = Math.min(pa, pb), w = Math.abs(pb - pa);
+      return '<div class="ln ' + dd + '"><span class="lb">' + lb + "</span>" +
+        '<span class="tk"><i class="cn" style="left:' + l.toFixed(2) + "%;width:" + w.toFixed(2) + "%;transform-origin:" + (pb >= pa ? "0" : "100%") + ' 50%"></i>' +
+        '<i class="p a" style="left:' + pa.toFixed(2) + '%"></i><i class="p b" style="left:' + pb.toFixed(2) + '%"></i></span>' +
+        '<span class="ax">' + ax + "</span></div>";
+    };
+    return '<div class="v72-tr" aria-hidden="true"><div class="hd"><span>2022 → 2026</span><span class="lg"><i class="a"></i>2022<i class="b"></i>2026</span></div>' +
+      lane("得票率", row.s22, row.s26, 0, meterMax || 100, dir(row.as), "0–" + fmtPct(meterMax || 100) + "%") +
+      lane("投票率", row.t22, row.t26, 40, 90, dir(row.at), "40–90%") +
+      "</div>";
   }
   function toBar(y, t) {
     const k = Math.max(0, Math.min(1, Number(t) / 100)).toFixed(4);
@@ -232,7 +281,7 @@
   function popAll(p) {
     const head =
       '<b class="dc-li">' + p.d + "區 " + p.li + "</b>" +
-      '<br><span class="kp-sub">ABC（名單）：' + (p.abc ? p.abc + "（第" + p.abcrank + "）" : "名單無此里") + "</span>";
+      '<br><span class="kp-sub">ABC（名單）：' + (p.abc ? grade(p.abc) + "（第" + p.abcrank + "）" : "名單無此里") + "</span>";
     return '<div class="dc">' + head + swSection(p) + "</div>";
   }
 

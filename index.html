@@ -144,8 +144,8 @@ body:not(.light) .leaflet-marker-pane div[style*="text-shadow:0 0 3px #fff"]{col
 .li-sw b.A{color:#ff5c5c}.li-sw b.B{color:#ffb14a}.li-sw b.C{color:#4fb3ff}
 body.light .li-lb{color:#111;-webkit-text-stroke:3px rgba(255,255,255,.95);text-shadow:0 0 4px #fff}
 body.light .li-sw b.A{color:#d62728}body.light .li-sw b.B{color:#e06c00}body.light .li-sw b.C{color:#1f6fb4}
-.lz12 .li-lb{font-size:10px;-webkit-text-stroke-width:2px}.lz12 .li-name,.lz12 .li-sw i{display:none}
-.lz13 .li-lb{font-size:11px;-webkit-text-stroke-width:2.2px}.lz13 .li-name,.lz13 .li-sw i{display:none}
+.lz12 .li-lb{font-size:10px;-webkit-text-stroke-width:2px}.lz12 .li-sw i{display:none}
+.lz13 .li-lb{font-size:11px;-webkit-text-stroke-width:2.2px}.lz13 .li-sw i{display:none}
 .lz14 .li-lb{font-size:12px;-webkit-text-stroke-width:2.4px}.lz14 .li-sw i{display:none}
 .lz15 .li-lb{font-size:15px}.lz16 .li-lb{font-size:17px}
 @media (max-width:700px){.lz13 .li-lb{font-size:10px}.lz14 .li-lb{font-size:11px}}
@@ -164,7 +164,6 @@ body.light .mk-cl{background:#fff;color:#111;border-color:#111;box-shadow:0 2px 
 .marker-cluster{background:none!important}
 .hl-bar{height:10px;border-radius:5px;margin:4px 0 2px}
 .hl-ax{display:flex;justify-content:space-between;font-size:11px;color:var(--mu,#666)}
-.lz12 .li-lb{display:none}
 #toast{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:3000;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
 #toast.on{opacity:1}
 </style><style>
@@ -233,7 +232,7 @@ body.light .leaflet-bar{border:none!important;box-shadow:0 2px 10px rgba(15,23,4
 .recpin::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid #2563eb;animation:rp 1.6s ease-out infinite}
 @keyframes rp{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
 @media (max-width:760px){body.light #panel button,body.light #rec button,body.light #panel select,body.light #panel input[type=time],body.light .leaflet-control-zoom a{min-height:44px}body.light #rec .rr{padding:10px 8px}}
-</style><link rel="stylesheet" href="v28.css"><link rel="stylesheet" href="v30.css"><link rel="stylesheet" href="v32.css"><link rel="stylesheet" href="v41.css"><link rel="stylesheet" href="v61-votes.css"><link rel="stylesheet" href="v62.css"><link rel="stylesheet" href="v69.css"><link rel="stylesheet" href="v70.css"><link rel="stylesheet" href="v71.css"></head><body><div id="map"></div><div id="offl" class="glass">離線模式：使用已快取的資料與地圖</div>
+</style><link rel="stylesheet" href="v28.css"><link rel="stylesheet" href="v30.css"><link rel="stylesheet" href="v32.css"><link rel="stylesheet" href="v41.css"><link rel="stylesheet" href="v61-votes.css"><link rel="stylesheet" href="v62.css"><link rel="stylesheet" href="v69.css"><link rel="stylesheet" href="v70.css"><link rel="stylesheet" href="v71.css"><link rel="stylesheet" href="v72.css"></head><body><div id="map"></div><div id="offl" class="glass">離線模式：使用已快取的資料與地圖</div>
 <div id="panel"><div id="grab"><span id="gs">篩選・圖層・<b>拜票路口清單</b></span></div><div style="display:flex;justify-content:space-between;align-items:center"><h3>各里得票與今天的點</h3><button id="col" title="收合" aria-label="收合面板"><i class="ico i-x" aria-hidden="true"></i></button></div><div class="sec" style="border:none;margin:0;padding:0"><b>篩選</b>
 <label>行政區 <select id="fd"><option value="">全部</option><option>大安</option><option>文山</option></select></label>
 <label>里底色 <select id="fb"><option value="sw26">2026 得票率</option><option value="sw22">2022 得票率</option><option value="swd">2022→2026 升降</option><option value="abc">ABC</option><option value="none">無</option></select></label>
@@ -385,4 +384,4 @@ map.on('baselayerchange',e=>{if(!document.body.classList.contains('light')){if(m
 })();
 /* v64：已移除 #mode／#swp 模式（#swnav、#swme、#swplay、body.m-sw、sw-idx.json 載入、沿路線 GPS 導航）。定位鈕 #bloc 仍由上方 tech UI＋v41-56.js 處理。 */
 
-;window.__ready&&__ready()}).catch(e=>{console.error(e);document.getElementById("ldt").textContent="資料載入失敗："+e.message});</script><script src="v30.js" defer></script><script src="v56m.js"></script><script src="v41-56.js"></script><script src="v51.js"></script><script src="v53.js"></script><script src="v56.js"></script><script src="v57.js"></script><script src="v58.js"></script><script src="v59.js"></script><script src="v31-55.js"></script><script src="v32-55.js"></script><script src="v61-votes.js"></script><script src="v62.js"></script><script src="v68.js"></script><script src="v71.js"></script></body></html>
+;window.__ready&&__ready()}).catch(e=>{console.error(e);document.getElementById("ldt").textContent="資料載入失敗："+e.message});</script><script src="v30.js" defer></script><script src="v56m.js"></script><script src="v41-56.js"></script><script src="v51.js"></script><script src="v53.js"></script><script src="v56.js"></script><script src="v57.js"></script><script src="v58.js"></script><script src="v59.js"></script><script src="v31-55.js"></script><script src="v32-55.js"></script><script src="v61-votes.js"></script><script src="v62.js"></script><script src="v68.js"></script><script src="v71.js"></script><script src="v72.js"></script></body></html>

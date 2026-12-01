@@ -1,9 +1,8 @@
-/* v68：三件事，都掛在既有 2D Leaflet 主地圖上，不換引擎、不連外部 AI、不需要 API key。
-   1) 操作提示：手機也顯示一行；淡出後留一顆小「💡」可再叫出來。
+/* v68／v69：掛在既有 2D Leaflet 主地圖上，不換引擎、不連外部 AI、不需要 API key。
+   1) 操作提示：手機也顯示一行；淡出後留一顆小「💡」可再叫出來（都是 overlay，不推擠版面）。
    2) 用一句話問地圖：window.__ask(q)，由 index.html 的搜尋框呼叫；純本機規則比對（today.json、sw-votes.json、data.json 的里界與拜票點）。
-   3) 3D 傾斜地圖：按 #b3d 才延遲載入本地 maplibre-gl.js／.css（不在 service worker PRE），里界立體＝2026 得票率，
-      底圖用免費 OpenFreeMap（無金鑰）；地名只顯示中文欄位（name:zh-Hant／name:zh／name:nonlatin），沒有就不顯示，絕不顯示英文名；
-      底圖載不到就只畫里界。可隨時回到 2D。
+   3) v69：資料卡進場與數字翻動（彈窗、手機底部卡、問句結果卡），只跑一次；prefers-reduced-motion 時不跑。
+   v69 已完整拿掉 v68 的可切換 3D 模式（不再有 3D 按鈕、不載入任何 3D 函式庫、不連外部 3D 底圖）。
    得票率一律最多兩位小數。畫面文字不放候選人姓名。 */
 (function () {
   'use strict';
@@ -12,35 +11,24 @@
   var pct = function (x) { return (Math.round(Number(x) * 100) / 100).toFixed(2); };
   var fmtN = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
   var md = function (d) { return d.slice(5, 7) + '/' + d.slice(8, 10); };
-  var mob = function () { return innerWidth <= 760; };
 
   var css = document.createElement('style');
   css.textContent =
-    '#tipq{position:absolute;left:12px;bottom:22px;z-index:999;width:36px;height:36px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;display:none;padding:0;color:inherit}' +
-    '#tipq.on{display:block}' +
+    /* v69：#tipq 是 overlay（absolute），一律以 opacity／visibility 顯示與淡出，不用 display 切換 */
+    '#tipq{position:absolute;left:12px;bottom:22px;z-index:999;width:36px;height:36px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer;display:block;padding:0;color:inherit;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}' +
+    '#tipq.on{opacity:1;visibility:visible;transition:opacity .3s}' +
     '@media (max-width:700px){#tipq{left:10px;bottom:68px}}' +
     '#sr div.ask{flex-wrap:wrap;row-gap:2px}#sr div.ask em{margin-left:30px;max-width:none;width:100%;white-space:normal;overflow:visible;font-size:12.5px}' +
     '#sr div.ask.info{cursor:default;font-weight:700}#sr div.ask.info:hover,#sr div.ask.info.on{background:none}#sr div.ask.info i{border-color:#f59f00;color:#b45309}' +
-    '#sr div.ask.na em{color:#c92a2a;font-weight:700}' +
-    '#b3d{font:900 14px/1 "Noto Sans TC",system-ui,sans-serif!important;letter-spacing:.5px}' +
-    '#m3d{position:fixed;inset:0;z-index:2600;background:#eef1f4}#m3d[hidden]{display:none}#m3dmap{position:absolute;inset:0}' +
-    '#m3dbar{position:absolute;left:10px;top:10px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;padding:6px;border-radius:14px;max-width:calc(100% - 70px)}' +
-    '#m3dbar button{font:800 14px/1 "Noto Sans TC",system-ui,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(127,127,127,.45);background:rgba(127,127,127,.08);color:inherit;cursor:pointer}' +
-    '#m3dbar #m3dback{background:#2563eb;color:#fff;border-color:#2563eb}#m3dbar button[aria-pressed=false]{opacity:.55}' +
-    '#m3dlg{position:absolute;left:10px;bottom:24px;z-index:2;padding:8px 10px;border-radius:12px;font:12px/1.4 "Noto Sans TC",system-ui,sans-serif;max-width:calc(100% - 20px);box-sizing:border-box}' +
-    '#m3dlg .bar{display:flex;margin:4px 0 2px}#m3dlg .bar i{flex:1;height:10px}#m3dlg .ax{display:flex;justify-content:space-between;opacity:.8}' +
-    '#m3dmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;padding:14px 18px;border-radius:14px;font:700 14px/1.5 "Noto Sans TC",system-ui,sans-serif;text-align:center;max-width:calc(100% - 40px);display:none}' +
-    '#m3d .maplibregl-popup-content{font:13px/1.6 "Noto Sans TC",system-ui,sans-serif;color:#1f2937;border-radius:12px;padding:10px 14px}#m3d .maplibregl-popup-content .pp-h{font-weight:800;font-size:14px;color:#2563eb}#m3d .mu{opacity:.7;font-size:11.5px}' +
-    '@media (max-width:760px){#m3dlg{bottom:30px}#m3dbar button{padding:0 10px}}';
+    '#sr div.ask.na em{color:#c92a2a;font-weight:700}';
   document.head.appendChild(css);
 
   /* ---------- 1) 操作提示 ---------- */
   function tipInit() {
     var tip = $('tip');
-    if (!tip) return;
-    var T_DESK = tip.textContent, T_MOB = '👆 點里看得票・搜尋框可問「今天有哪些活動」';
-    var setText = function () { tip.textContent = mob() ? T_MOB : T_DESK; };
-    setText(); addEventListener('resize', setText);
+    if (!tip || $('tipq')) return;
+    /* v69：手機／電腦兩種文字都已寫在 index.html，用 CSS media query 切換；
+       不再由 JS 事後換字（換字會改變 #tip 高度，是 v68 手機 CLS 的來源之一）。 */
     var q = document.createElement('button');
     q.id = 'tipq'; q.type = 'button'; q.className = 'glass'; q.textContent = '💡';
     q.title = '操作提示'; q.setAttribute('aria-label', '顯示操作提示');
@@ -95,7 +83,7 @@
   function votePop(x) {
     var r = row(x);
     if (!r) return '<b>' + esc(x.d) + '區 ' + esc(x.li) + '</b><br>無本里得票資料';
-    return '<b>' + esc(x.d) + '區 ' + esc(x.li) + '</b><br>2026 得票率 <b>' + pct(r.s26) + '%</b>（' + fmtN(r.v26) + '／' + fmtN(r.e26) + ' 有效票）<br>2022 得票率 ' + pct(r.s22) + '%（' + fmtN(r.v22) + ' 票）<br>2026 得票率 ABC：' + esc(r.a26) + '（區內第' + r.k26 + '）';
+    return '<b>' + esc(x.d) + '區 ' + esc(x.li) + '</b><br>2026 得票率 <b class="cu">' + pct(r.s26) + '</b><b>%</b>（<span class="cu">' + fmtN(r.v26) + '</span>／' + fmtN(r.e26) + ' 有效票）<br>2022 得票率 <span class="cu">' + pct(r.s22) + '</span>%（' + fmtN(r.v22) + ' 票）<br>2026 得票率 ABC：' + esc(r.a26) + '（區內第' + r.k26 + '）';
   }
   function showLi(x, b, ll) {
     var m = window.map;
@@ -223,195 +211,78 @@
   window.__ask = ask;
   window.__askTest = { findLi: findLi, liAt: liAt, evDist: evDist, topN: topN, pct: pct };
 
-  /* ---------- 3) 3D 傾斜地圖 ---------- */
-  var D3 = { on: false, map: null, loading: null, labels: true, labelIds: [], styleOk: false };
-  var STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
-  var BLANK = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef1f4' } }] };
-  var ZH = ['coalesce', ['get', 'name:zh-Hant'], ['get', 'name:zh'], ['get', 'name:nonlatin'], ''];
+  /* ---------- 3) v69：資料卡進場與數字翻動（只跑一次、只用 transform／opacity，不改版面寬高） ---------- */
+  var RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  /* 逐位數翻動：每一位數字從 0 往目標值走，逗號、小數點、% 等不動；
+     字數不變＋等寬數字，所以寬度不會跳。最後一定寫回原字串。 */
+  function roll(el, ms) {
+    if (!el) return;
+    var fin = el.getAttribute('data-fin');
+    if (!fin) { fin = el.textContent; el.setAttribute('data-fin', fin); }
+    if (el.__rollRaf) { cancelAnimationFrame(el.__rollRaf); el.__rollRaf = 0; }
+    if (RM.matches || !/\d/.test(fin)) { el.textContent = fin; return; }
+    if (el.__rolled) { el.textContent = fin; return; } /* 已播過：回到最終值，避免中途數字被當成結果 */
+    el.__rolled = 1;
+    var t0 = 0, D = ms || 480;
+    var step = function (t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = k >= 1 ? fin : fin.replace(/\d/g, function (d) { return String(Math.floor(e * Number(d))); });
+      if (k < 1) el.__rollRaf = requestAnimationFrame(step);
+      else el.__rollRaf = 0;
+    };
+    el.__rollRaf = requestAnimationFrame(step);
+  }
+  function rollIn(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('.cu').forEach(function (el) { roll(el); });
+  }
+  window.__roll = rollIn;
 
-  function loadCss(href) {
-    return new Promise(function (res, rej) {
-      if (document.querySelector('link[data-ml]')) return res();
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.setAttribute('data-ml', '1');
-      l.onload = res; l.onerror = function () { rej(new Error('maplibre-gl.css 載入失敗')); };
-      document.head.appendChild(l);
-    });
-  }
-  function loadJs(src) {
-    return new Promise(function (res, rej) {
-      if (window.maplibregl) return res();
-      var s = document.createElement('script'); s.src = src;
-      s.onload = res; s.onerror = function () { rej(new Error('maplibre-gl.js 載入失敗')); };
-      document.head.appendChild(s);
-    });
-  }
-  function libs() {
-    return D3.loading || (D3.loading = Promise.all([loadCss('maplibre-gl.css'), loadJs('maplibre-gl.js')]).catch(function (e) { D3.loading = null; throw e; }));
-  }
-  function getStyle() {
-    var ac = window.AbortController ? new AbortController() : null;
-    var to = setTimeout(function () { ac && ac.abort(); }, 8000);
-    return fetch(STYLE_URL, ac ? { signal: ac.signal } : {}).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (s) {
-      clearTimeout(to);
-      /* 地名只用中文欄位；沒有中文就空白（不退回英文 name:latin／name_en） */
-      D3.labelIds = [];
-      (s.layers || []).forEach(function (l) {
-        if (l.type !== 'symbol' || !l.layout || l.layout['text-field'] == null) return;
-        var tf = JSON.stringify(l.layout['text-field']);
-        if (/name|\{nam/.test(tf)) l.layout['text-field'] = ZH;
-        D3.labelIds.push(l.id);
+  /* 問句結果卡：只有答案內容改變時才播進場＋數字翻動；每次打字重畫但答案相同就不重播 */
+  var NUM = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\d+(?=\s*(?:%|％|筆|票|處|個里|場))/g;
+  var askSig = '';
+  function askFx() {
+    var sr = $('sr');
+    if (!sr) return;
+    var rows = sr.querySelectorAll('div.ask');
+    var sig = Array.prototype.map.call(rows, function (d) { return d.textContent; }).join('\n');
+    var fresh = sig && sig !== askSig;
+    askSig = sig;
+    Array.prototype.forEach.call(rows, function (d, i) {
+      d.classList.add('ask-c');
+      if (i === 0) d.classList.add('ask-top');
+      d.querySelectorAll('em, span').forEach(function (x) {
+        if (x.__cu || x.children.length) return;
+        x.__cu = 1;
+        var tx = x.textContent;
+        if (!NUM.test(tx)) return;
+        NUM.lastIndex = 0;
+        x.innerHTML = esc(tx).replace(NUM, function (n) { return '<span class="cu">' + n + '</span>'; });
       });
-      D3.styleOk = true;
-      return s;
-    }).catch(function (e) {
-      clearTimeout(to);
-      console.warn('3D 底圖樣式載入失敗，改用無底圖：', e);
-      D3.styleOk = false; D3.labelIds = [];
-      return BLANK;
-    });
-  }
-  function ramp() {
-    var S = window.__swv;
-    return S && S.meta && S.meta.shareRamp ? S.meta.shareRamp : { breaks: [0, 2.5, 4, 5.5, 8, 100], colors: ['#f2f0f7', '#cbc9e2', '#9e9ac8', '#756bb1', '#54278f'], labels: ['未滿 2.5%', '', '', '', '8.0% 以上'] };
-  }
-  function binColor(v, rp) {
-    for (var i = 0; i < rp.colors.length; i++) if (v < rp.breaks[i + 1]) return rp.colors[i];
-    return rp.colors[rp.colors.length - 1];
-  }
-  function fc() {
-    var rp = ramp();
-    return {
-      type: 'FeatureCollection',
-      features: window.V.features.map(function (f, i) {
-        var p = f.properties, r = row({ d: p.d, li: p.li });
-        return {
-          type: 'Feature', id: i, geometry: f.geometry,
-          properties: r ? { i: i, d: p.d, li: p.li, col: binColor(r.s26, rp), h: Math.max(15, r.s26 * 50) } : { i: i, d: p.d, li: p.li, col: '#9aa0a6', h: 8, miss: 1 }
-        };
-      })
-    };
-  }
-  function pop3d(p) {
-    var r = row(p);
-    var h = '<div class="pp-h">' + esc(p.d) + '區 ' + esc(p.li) + '</div>';
-    if (!r) return h + '無本里得票資料';
-    return h + '2026 得票率 <b>' + pct(r.s26) + '%</b>（' + fmtN(r.v26) + '／' + fmtN(r.e26) + ' 有效票）<br>' +
-      '2022 得票率 ' + pct(r.s22) + '%（' + fmtN(r.v22) + ' 票）<br>' +
-      '2026 得票率 ABC：' + esc(r.a26) + '（區內第' + r.k26 + '）<div class="mu">柱子高度與顏色＝2026 得票率</div>';
-  }
-  function legend() {
-    var rp = ramp(), S = window.__swv;
-    $('m3dlg').innerHTML = '<b>2026 得票率（柱高＋顏色）</b><div class="bar">' + rp.colors.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') +
-      '</div><div class="ax"><span>' + esc(rp.labels[0]) + '</span><span>' + esc(rp.labels[rp.labels.length - 1]) + '</span></div>' +
-      (S && S.ready && !S.rows ? '<div style="color:#c92a2a">得票資料載入失敗，柱子暫以灰色顯示</div>' : '') +
-      (D3.styleOk ? '' : '<div class="mu">底圖載不到（離線？），只顯示里界</div>');
-  }
-  function msg3d(t) { var m = $('m3dmsg'); m.innerHTML = t || ''; m.style.display = t ? 'block' : 'none'; }
-  function buildOverlay() {
-    if ($('m3d')) return;
-    document.body.insertAdjacentHTML('beforeend',
-      '<div id="m3d" hidden role="region" aria-label="3D 傾斜地圖"><div id="m3dmap"></div>' +
-      '<div id="m3dbar" class="glass"><button type="button" id="m3dback">◀ 回到 2D</button>' +
-      '<button type="button" data-p="-10" aria-label="減少傾斜">傾斜－</button><button type="button" data-p="10" aria-label="增加傾斜">傾斜＋</button>' +
-      '<button type="button" id="m3dlab" aria-pressed="true">地名</button></div>' +
-      '<div id="m3dlg" class="glass"></div><div id="m3dmsg" class="glass"></div></div>');
-    $('m3dback').onclick = exit3d;
-    $('m3dbar').addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-p]');
-      if (b && D3.map) D3.map.easeTo({ pitch: Math.max(0, Math.min(70, D3.map.getPitch() + Number(b.dataset.p))), duration: 300 });
-    });
-    $('m3dlab').onclick = function () {
-      D3.labels = !D3.labels; this.setAttribute('aria-pressed', D3.labels);
-      if (!D3.map) return;
-      D3.labelIds.forEach(function (id) { if (D3.map.getLayer(id)) D3.map.setLayoutProperty(id, 'visibility', D3.labels ? 'visible' : 'none'); });
-    };
-    addEventListener('keydown', function (e) { if (e.key === 'Escape' && D3.on) exit3d(); });
-  }
-  function addLi(m) {
-    if (m.getSource('li')) { m.getSource('li').setData(fc()); return; }
-    m.addSource('li', { type: 'geojson', data: fc() });
-    /* 立體里界放在第一個文字圖層之下，地名（中文）才不會被柱子蓋住 */
-    var sym = (m.getStyle().layers || []).filter(function (l) { return l.type === 'symbol'; })[0];
-    var before = sym ? sym.id : undefined;
-    m.addLayer({ id: 'li-line', type: 'line', source: 'li', paint: { 'line-color': '#ffffff', 'line-width': 1, 'line-opacity': 0.8 } }, before);
-    m.addLayer({ id: 'li-3d', type: 'fill-extrusion', source: 'li', paint: {
-      'fill-extrusion-color': ['case', ['boolean', ['feature-state', 'sel'], false], '#ffd400', ['get', 'col']],
-      'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.85 } }, before);
-    var sel = null, pp = new maplibregl.Popup({ maxWidth: '280px', closeButton: true });
-    pp.on('close', function () { if (sel != null) m.setFeatureState({ source: 'li', id: sel }, { sel: false }); sel = null; });
-    m.on('click', 'li-3d', function (e) {
-      var f = e.features && e.features[0]; if (!f) return;
-      if (sel != null) m.setFeatureState({ source: 'li', id: sel }, { sel: false });
-      sel = f.id; m.setFeatureState({ source: 'li', id: sel }, { sel: true });
-      pp.setLngLat(e.lngLat).setHTML(pop3d(f.properties)).addTo(m);
-    });
-    m.on('mouseenter', 'li-3d', function () { m.getCanvas().style.cursor = 'pointer'; });
-    m.on('mouseleave', 'li-3d', function () { m.getCanvas().style.cursor = ''; });
-  }
-  function enter3d() {
-    if (D3.on) return;
-    buildOverlay();
-    var lm = window.map, c = lm.getCenter(), z = lm.getZoom();
-    D3.on = true; $('m3d').hidden = false; document.body.classList.add('m3d');
-    var b = $('b3d'); if (b) b.setAttribute('aria-pressed', 'true');
-    var sh = $('sheet'); if (sh) sh.classList.remove('on');
-    if (D3.map) {
-      D3.map.resize(); D3.map.jumpTo({ center: [c.lng, c.lat], zoom: Math.max(10, z - 1) });
-      addLi(D3.map); legend(); return;
-    }
-    msg3d('載入 3D 地圖中…');
-    if (D3.pending) return;
-    D3.pending = true;
-    libs().then(getStyle).then(function (style) {
-      D3.pending = false;
-      if (D3.map) return;
-      var m;
-      try {
-        m = new maplibregl.Map({ container: 'm3dmap', style: style, center: [c.lng, c.lat], zoom: Math.max(10, z - 1), pitch: 55, bearing: -15, maxPitch: 70, attributionControl: { compact: true } });
-      } catch (e) {
-        msg3d('這台裝置無法顯示 3D（不支援 WebGL）<br><button type="button" onclick="document.getElementById(\'m3dback\').click()">回到 2D</button>');
-        return;
+      if (fresh) {
+        d.classList.add('ask-in');
+        d.style.animationDelay = Math.min(i, 6) * 30 + 'ms';
+        rollIn(d);
+      } else {
+        d.querySelectorAll('.cu').forEach(function (c) { c.__rolled = 1; });
       }
-      D3.map = m;
-      m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-      m.on('error', function (e) { console.warn('3D', e && e.error); });
-      m.on('load', function () {
-        msg3d(''); addLi(m); legend();
-        if (!D3.labels) D3.labelIds.forEach(function (id) { if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', 'none'); });
-      });
-      if (!(window.__swv && window.__swv.ready)) addEventListener('swv-ready', function () { if (m.getSource('li')) m.getSource('li').setData(fc()); legend(); }, { once: true });
-    }).catch(function (e) {
-      D3.pending = false;
-      msg3d('3D 載入失敗：' + esc(e.message) + '<br><button type="button" onclick="document.getElementById(\'m3dback\').click()">回到 2D</button>');
     });
   }
-  function exit3d() {
-    if (!D3.on) return;
-    D3.on = false;
-    var o = $('m3d'); if (o) o.hidden = true;
-    document.body.classList.remove('m3d');
-    var b = $('b3d'); if (b) b.setAttribute('aria-pressed', 'false');
-    if (D3.map) {
-      var c = D3.map.getCenter();
-      window.map.setView([c.lat, c.lng], Math.round(D3.map.getZoom() + 1), { animate: false });
-    }
-    window.map.invalidateSize();
-    if (b) b.focus();
+  function fxInit() {
+    var m = window.map, sr = $('sr');
+    if (sr) new MutationObserver(askFx).observe(sr, { childList: true });
+    /* 點里彈窗（電腦）與手機底部卡：卡片剛出現時翻一次數字 */
+    m.on('popupopen', function (e) {
+      var el = e.popup && e.popup.getElement && e.popup.getElement();
+      setTimeout(function () {
+        if (innerWidth <= 700) rollIn($('sbody')); else rollIn(el);
+      }, 0);
+    });
   }
-  function btn3d() {
-    var t = $('tools');
-    if (!t || $('b3d')) return;
-    t.insertAdjacentHTML('afterbegin', '<button id="b3d" class="glass" type="button" title="3D 傾斜地圖（里界依 2026 得票率立體）" aria-label="切換 3D 傾斜地圖" aria-pressed="false">3D</button>');
-    $('b3d').onclick = function () { D3.on ? exit3d() : enter3d(); };
-  }
-  window.__3d = { enter: enter3d, exit: exit3d, state: function () { return { on: D3.on, loaded: !!D3.map, styleOk: D3.styleOk, labels: D3.labels }; } };
-
   function go() {
     if (!window.map || !window.V || !$('tools')) return setTimeout(go, 200);
-    tipInit(); btn3d(); liIndex();
+    tipInit(); liIndex(); fxInit();
   }
   go();
 })();

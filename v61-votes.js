@@ -1,6 +1,7 @@
-/* v61：陳聖文 2022／2026 各里得票融入地圖。
+/* v61：候選人 2022／2026 各里得票融入地圖。
    預設里底色＝2026 得票率。
-   聖文 ABC 可切換：舊名單／2022 得票率／2026 得票率。
+   得票率 ABC 可切換：舊名單／2022 得票率／2026 得票率。
+   v69：彈窗改成資料卡結構（文字順序與數字不變，只多包 class 與一條細得票率條）；里界 hover／選取加克制光暈（CSS class）。
    投票率只在彈窗。地圖不放全選區排名與「當選」。
    v64：拿掉 2024 總統得票率熱圖選項與彈窗中的總統得票率／分級；舊網址 fb=heat 回退為 sw26。 */
 (function () {
@@ -149,10 +150,17 @@
       return '<div class="swv-pop"><div class="swv-h">市議員得票（第6選舉區）</div><div class="miss">無本里得票資料</div></div>';
     }
     const tArrow = row.at ? " " + arHTML(row.at) : "";
+    /* v69：文字內容與順序同 v61（2022 行、2026 行…），數字只多包 .cu（翻動）與 .swv-yr／.swv-m（得票率細條）。 */
+    const yr = function (y, s, v, e) {
+      return '<div class="swv-yr y' + y + '"><span class="k">' + y + "：</span>" +
+        '<b class="pc"><span class="cu">' + fmtPct(s) + "</span>%</b>　" +
+        '<span class="vn"><span class="cu">' + fmtN(v) + "</span>／" + fmtN(e) + " 有效票</span>" +
+        '<i class="swv-m" aria-hidden="true"><s style="transform:scaleX(' + meter(s) + ");background-color:" + shareColor(s) + '"></s></i></div>';
+    };
     return (
       '<div class="swv-pop"><div class="swv-h">市議員得票（第6選舉區）</div>' +
-      "2022：" + fmtPct(row.s22) + "%　" + fmtN(row.v22) + "／" + fmtN(row.e22) + " 有效票<br>" +
-      "2026：" + fmtPct(row.s26) + "%　" + fmtN(row.v26) + "／" + fmtN(row.e26) + " 有效票<br>" +
+      yr("2022", row.s22, row.v22, row.e22) +
+      yr("2026", row.s26, row.v26, row.e26) +
       "得票率 " + shareDeltaText(row) + "<br>" +
       "得票數 " + voteDeltaText(row) + "<br>" +
       '<span class="swv-nw">2022 得票率 ABC：' + row.a22 + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + row.a26 + "（區內第" + row.k26 + "）</span><br>" +
@@ -160,11 +168,28 @@
     );
   }
 
+  /* v69：得票率細條只是視覺比例（以兩屆共用色階尺的最大值為滿格），不影響任何計算、色階 breaks 或顯示數字 */
+  let meterMax = 0;
+  function meter(s) {
+    if (!meterMax && SWV.rows) {
+      Object.keys(SWV.rows).forEach(function (k) {
+        const r = SWV.rows[k];
+        meterMax = Math.max(meterMax, r.s22 || 0, r.s26 || 0);
+      });
+    }
+    const k = meterMax > 0 ? s / meterMax : 0;
+    return Math.max(0.02, Math.min(1, k)).toFixed(3);
+  }
+  function shareColor(s) {
+    const rp = SWV.meta && SWV.meta.shareRamp;
+    return rp ? binColor(s, rp.breaks, rp.colors) : "#756bb1";
+  }
+
   function popAll(p) {
     const head =
-      "<b>" + p.d + "區 " + p.li + "</b>" +
+      '<b class="dc-li">' + p.d + "區 " + p.li + "</b>" +
       "<br>ABC（名單）：" + (p.abc ? p.abc + "（第" + p.abcrank + "）" : "名單無此里");
-    return head + swSection(p);
+    return '<div class="dc">' + head + swSection(p) + "</div>";
   }
 
   function bindPops(layer) {
@@ -305,7 +330,7 @@
     const q = new URLSearchParams(location.search);
     let urlFb = q.get("fb");
     const urlFab = q.get("fab");
-    /* v64：已無 2024 總統得票率熱圖；舊分享網址 fb=heat 安全回退到陳聖文 2026 得票率 */
+    /* v64：已無 2024 總統得票率熱圖；舊分享網址 fb=heat 安全回退到 2026 得票率 */
     if (urlFb === "heat") urlFb = "sw26";
 
     /* 得票資料載入前先拿掉 ABC 色塊（除非網址明確指定 abc／none） */
@@ -438,12 +463,38 @@
         l.on("mouseover", function () {
           if (innerWidth <= 700) return;
           l.setStyle({ weight: 3, color: "#00e5ff" });
+          if (l._path) l._path.classList.add("li-hov");
         });
         l.on("mouseout", function () {
           if (g.resetStyle) g.resetStyle(l);
+          if (l._path) l._path.classList.remove("li-hov");
         });
       });
     });
+
+    /* v69：選取（點開彈窗）的里界加 .li-sel 光暈；手機彈窗會轉成底部卡並立刻關掉 Leaflet 彈窗，
+       所以手機改在點地圖空白處或關閉底部卡時才清掉。 */
+    let selL = null;
+    const clearSel = function () {
+      if (selL && selL._path) selL._path.classList.remove("li-sel");
+      selL = null;
+    };
+    map.on("popupopen", function (e) {
+      const src = e && e.popup && e.popup._source;
+      if (!src || !src.feature || !src._path || ![vote, abc, SWV.fill].some(function (g) { return g && g.hasLayer && g.hasLayer(src); })) {
+        clearSel();
+        return;
+      }
+      clearSel();
+      selL = src;
+      src._path.classList.add("li-sel");
+      if (src.bringToFront) src.bringToFront();
+    });
+    map.on("popupclose", function (e) {
+      if (innerWidth > 700 && e && e.popup && e.popup._source === selL) clearSel();
+    });
+    map.on("click", function () { if (innerWidth <= 700) clearSel(); });
+    if ($("sx")) $("sx").addEventListener("click", clearSel);
 
     origBase = window.base;
     window.base = function (v) {

@@ -52,7 +52,11 @@ body.light #panel select,body.light #panel input[type=time]{color-scheme:light}
 #panel .lg span{color:var(--tx)}
 #tog{background:var(--gl2);color:var(--ac);border:1px solid var(--bd);width:44px;height:44px}
 #tip{background:var(--gl)!important;color:var(--tx)!important;border:1px solid var(--bd);backdrop-filter:blur(12px);transition:opacity .6s,transform .6s;font-size:13px!important}
-#tip.gone{opacity:0;transform:translate(-50%,20px);pointer-events:none}
+#tip.gone{opacity:0;transform:translate(-50%,calc(var(--tipy,0px) + 20px));pointer-events:none}
+/* v69（CLS）：#tip 是 overlay；手機／電腦文字都在 HTML 裡用 media query 切換，不再進頁後由 JS 換字改高度；
+   時間軸出現時用 --tipy（transform）往上讓位，不改 bottom，避免 layout shift。 */
+#tip{transform:translate(-50%,var(--tipy,0px))}#tip .tip-m{display:none}
+@media (max-width:760px){#tip .tip-d{display:none}#tip .tip-m{display:inline}}
 /* leaflet chrome */
 .leaflet-bar a,.leaflet-control-layers{background:var(--gl2)!important;color:var(--tx)!important;border-color:var(--bd)!important}
 .leaflet-bar{border:1px solid var(--bd)!important;box-shadow:0 4px 16px rgba(0,0,0,.3)!important}
@@ -229,14 +233,14 @@ body.light .leaflet-bar{border:none!important;box-shadow:0 2px 10px rgba(15,23,4
 .recpin::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid #2563eb;animation:rp 1.6s ease-out infinite}
 @keyframes rp{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
 @media (max-width:760px){body.light #panel button,body.light #rec button,body.light #panel select,body.light #panel input[type=time],body.light .leaflet-control-zoom a{min-height:44px}body.light #rec .rr{padding:10px 8px}}
-</style><link rel="stylesheet" href="v28.css"><link rel="stylesheet" href="v30.css"><link rel="stylesheet" href="v32.css"><link rel="stylesheet" href="v41.css"><link rel="stylesheet" href="v61-votes.css"><link rel="stylesheet" href="v62.css"></head><body><div id="map"></div><div id="offl" class="glass">離線模式：使用已快取的資料與地圖</div>
+</style><link rel="stylesheet" href="v28.css"><link rel="stylesheet" href="v30.css"><link rel="stylesheet" href="v32.css"><link rel="stylesheet" href="v41.css"><link rel="stylesheet" href="v61-votes.css"><link rel="stylesheet" href="v62.css"><link rel="stylesheet" href="v69.css"></head><body><div id="map"></div><div id="offl" class="glass">離線模式：使用已快取的資料與地圖</div>
 <div id="panel"><div id="grab"><span id="gs">篩選・圖層・<b>拜票路口清單</b></span></div><div style="display:flex;justify-content:space-between;align-items:center"><h3>各里得票與今天的點</h3><button id="col" title="收合" aria-label="收合面板">✕</button></div><div class="sec" style="border:none;margin:0;padding:0"><b>篩選</b>
 <label>行政區 <select id="fd"><option value="">全部</option><option>大安</option><option>文山</option></select></label>
 <label>里底色 <select id="fb"><option value="sw26">2026 得票率</option><option value="sw22">2022 得票率</option><option value="swd">2022→2026 升降</option><option value="abc">ABC</option><option value="none">無</option></select></label>
 </div>
 <div class="sec"><b>拜票路口</b><label><input type="checkbox" id="fcv" checked> 顯示拜票路口點（22 處，依上方行政區篩選）</label><div id="cvl"></div></div>
 <div class="sec lg"><b>2026 得票率（里）</b><div class="lgrow" id="lg"></div><div id="abctip" style="font-size:11px;line-height:1.4;opacity:.85;margin:4px 0 2px">里心標籤：ABC（可切換舊名單／2022／2026 得票率 ABC）。</div><b style="margin-top:6px">標記</b><div class="lgrow"><span><i style="background:#1d4ed8;border:2px solid #fff;outline:1px solid #1d4ed8;border-radius:4px;width:12px;height:12px"></i>拜票路口點</span><span><i style="background:#1d4ed8;border:2px dashed #e000e0;border-radius:4px;width:12px;height:12px"></i>拜票路口（約略位置）</span></div></div>
-<div class="note">里界：內政部國土測繪中心村里界（取自 2024-08-07 版，經 kiang/taiwan_basecode 轉檔；2026-10-19 已與最新取得的 2026-04-07 版逐里比對，大安 53 里、文山 43 里，名稱與界線一致，差異 &lt;0.3 m）。拜票路口點：Grok 專案「站路口拜票主要路口列表（草稿）」19 處（原文第 4 處「大安站」已依指示移除，序號沿用原文），另加明洲 2026-10-19 追加 3 處（序號 21–23），共 22 處（依里界：大安 10、文山 12），依原文順序；路口以 OSM 兩路交會點定位，原文寫「附近／周邊／或…／等延伸」者放在最合理位置並以紫色虛線框標為約略位置。草稿，人流與排名須重核；現場再確認人流、安全與是否需申請許可。</div></div><div id="tip" role="status">👆 點里看得票；上方搜尋框可直接問「今天有哪些活動」</div><button id="tog" title="展開面板" aria-label="展開面板">☰</button><div id="srch" role="search"><input id="sq" class="glass" aria-label="搜尋里名、拜票路口，或用一句話問地圖" placeholder="搜尋里名，或問：今天有哪些活動" autocomplete="off" enterkeyhint="search"><div id="sr" class="glass"></div></div>
+<div class="note">里界：內政部國土測繪中心村里界（取自 2024-08-07 版，經 kiang/taiwan_basecode 轉檔；2026-10-19 已與最新取得的 2026-04-07 版逐里比對，大安 53 里、文山 43 里，名稱與界線一致，差異 &lt;0.3 m）。拜票路口點：Grok 專案「站路口拜票主要路口列表（草稿）」19 處（原文第 4 處「大安站」已依指示移除，序號沿用原文），另加明洲 2026-10-19 追加 3 處（序號 21–23），共 22 處（依里界：大安 10、文山 12），依原文順序；路口以 OSM 兩路交會點定位，原文寫「附近／周邊／或…／等延伸」者放在最合理位置並以紫色虛線框標為約略位置。草稿，人流與排名須重核；現場再確認人流、安全與是否需申請許可。</div></div><div id="tip" role="status"><span class="tip-d">👆 點里看得票；上方搜尋框可直接問「今天有哪些活動」</span><span class="tip-m">👆 點里看得票・搜尋框可問「今天有哪些活動」</span></div><button id="tog" title="展開面板" aria-label="展開面板">☰</button><div id="srch" role="search"><input id="sq" class="glass" aria-label="搜尋里名、拜票路口，或用一句話問地圖" placeholder="搜尋里名，或問：今天有哪些活動" autocomplete="off" enterkeyhint="search"><div id="sr" class="glass"></div></div>
 <div id="hud" class="glass"><div class="hc"><b><i id="hc" style="font-style:normal">0</i><small>/<i id="hct" style="font-style:normal"></i></small></b><span>拜票點</span></div></div>
 <div id="tools"><button id="bth" class="glass" aria-label="切換深色／淺色底圖">☀️</button><button id="bloc" class="glass" title="我的位置" aria-label="我的位置">◎</button><button id="bfs" class="glass" title="全螢幕" aria-label="全螢幕">⛶</button><button id="bsh" class="glass" title="分享目前畫面" aria-label="分享目前畫面">🔗</button><button id="bpn" class="glass" title="面板" aria-label="篩選與圖層面板" aria-controls="panel">☰</button></div>
 <div id="hov" class="glass"></div><div id="sheet" class="glass"><div class="x"></div><button class="xb" id="sx" aria-label="關閉">✕</button><div id="sbody"></div></div>

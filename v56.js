@@ -69,8 +69,8 @@ function init(m){
    D.mk=pts.length;
    if(pts.length>1)L.polyline(pts,{pane:'tdL',color:COL[k],weight:4,opacity:.85,dashArray:'8 7',interactive:false,className:'td-line-'+k}).addTo(G)})}
  function listHTML(){const now=tpHM(new Date()),na=cnt()-mkc();
-  return `<div class="tdl-h"><button type="button" class="tdl-min" data-tdmin="1" aria-expanded="${!MIN}">${MIN?'▴ 展開':'▾ 收合'}</button>📋 行程清單<br><small>${DAYS.map(D=>`${NAME[D.kind]} ${D.E.length} 筆`).join('・')}${na?`；地點未定 ${na} 筆（當提醒，地圖上沒有點）`:''}</small></div><div class="tdl-body">`+
-   DAYS.map(D=>{const k=D.kind,c=!!COL0[D.date];return `<button type="button" class="tdl-d${k==='tomorrow'?' tmr':''}" data-tdday="${D.date}" aria-expanded="${!c}"><span>${NAME[k]}（${esc(md(D.date))}）<small> ${esc(wk(D.date))}・${D.E.length} 筆</small></span><span class="cv">${c?'▸ 展開':'▾'}</span></button><div class="tdl-g${c?' col':''}">`+
+  return `<div class="tdl-h"><button type="button" class="tdl-min" data-tdmin="1" aria-expanded="${!MIN}">${MIN?'▴ 展開':'▾ 收合'}</button>📋 行程清單<br><small class="tdl-sum">${DAYS.map(D=>`${NAME[D.kind]} <b class="nm">${D.E.length}</b> 筆`).join('・')}${na?`；地點未定 <b class="nm">${na}</b> 筆（當提醒，地圖上沒有點）`:''}</small></div><div class="tdl-body">`+
+   DAYS.map(D=>{const k=D.kind,c=!!COL0[D.date];return `<button type="button" class="tdl-d${k==='tomorrow'?' tmr':''}" data-tdday="${D.date}" aria-expanded="${!c}"><span>${NAME[k]}（${esc(md(D.date))}）<small> ${esc(wk(D.date))}・<b class="nm">${D.E.length}</b> 筆</small></span><span class="cv">${c?'▸ 展開':'▾'}</span></button><div class="tdl-g${c?' col':''}">`+
     D.E.map(x=>{const p=isPast(x,k,now),tmv=`${esc(x.s||'未寫')}${x.e?'–'+esc(x.e):''}`,pl=[x.place,x.address].filter(Boolean).map(esc).join('｜');
      const inner=`<span class="n${x.n?(p?' pst':k==='tomorrow'?' tmr':''):' na'}">${x.n?x.n:'地點未定'}</span><span><span class="t">${tmv}</span> ${esc(x.title||'（未命名行程）')}${p?'（已結束）':''}${pl?`<br><span class="p">${pl}</span>`:''}${x.n?'<br><span class="go">→ 在地圖上看</span>':'<br><span class="nopt">📍 地點未定，地圖上沒有點</span>'}</span>`;
      return x.n?`<button type="button" class="td-li${p?' past':''}" data-tdk="${D.date}:${x.n}">${inner}</button>`:`<div class="td-li${p?' past':''}">${inner}</div>`}).join('')+'</div>'}).join('')+'</div>'}
@@ -106,8 +106,9 @@ function init(m){
   '#tdtl .dy{color:#fff;background:#d6336c!important;border-color:#d6336c!important}#tdtl.tmr .dy{background:#1971c2!important;border-color:#1971c2!important}'+
   '#tdtl .r2{max-height:78px;overflow:auto;margin-top:4px;font-size:12.5px}#tdtl .r2 .ov{color:#c92a2a;font-weight:700}#tdtl .r2 .it{display:block;width:100%;text-align:left;border:0;background:none;min-height:0;padding:2px 0;font:inherit;cursor:default}#tdtl .r2 button.it{cursor:pointer;text-decoration:underline dotted}#tdtl .r2 .na{color:#c92a2a;font-weight:700}#tdtl .r2 .mu{opacity:.75}'+
   '.td-mk.tl-on{transform:scale(1.3);box-shadow:0 0 0 4px #ffd400,0 0 14px 4px rgba(255,212,0,.8)}.td-mk.tl-dim{opacity:.35}'+
-  'body.tdtl #tip,body.tdtl #tipq{bottom:110px}'+
-  '@media (max-width:700px){#tdtl{bottom:66px}body.tdtl #tip,body.tdtl #tipq{bottom:178px}#panel:not(.collapsed)~#tdtl{display:none!important}}';
+  /* v69（CLS）：時間軸出現時，提示列用 transform（--tipy）往上讓位，不改 bottom */
+  'body.tdtl{--tipy:-88px}body.tdtl #tipq{transform:translateY(var(--tipy))}'+
+  '@media (max-width:700px){#tdtl{bottom:66px}body.tdtl{--tipy:-110px}#panel:not(.collapsed)~#tdtl{display:none!important}}';
  document.head.appendChild(st2);
  const toMin=hm=>{const x=/^(\d{2}):(\d{2})$/.exec(hm||'');return x?(+x[1])*60+(+x[2]):null};
  const toHM=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
@@ -118,7 +119,7 @@ function init(m){
  function tlMarks(){const D=tlDay(),S=D?spans(D):[],act=new Set(S.filter(x=>x.s<=TL.t&&TL.t<x.en).map(x=>x.e));
   DAYS.forEach(D2=>D2.E.forEach(e=>{if(!e.n)return;const mk=MK[D2.date+':'+e.n];const el=mk&&mk._icon&&mk._icon.querySelector('.td-mk');if(!el)return;const show=TL.touched&&!TL.hidden&&m.hasLayer(G);const on=show&&D2.date===TL.day&&act.has(e);el.classList.toggle('tl-on',on);el.classList.toggle('tl-dim',show&&!on);mk.setZIndexOffset(on?3000:(D2.kind==='today'?1100:1000))}))}
  function tlText(){const D=tlDay();if(!D)return '';const S=spans(D),t=TL.t,act=S.filter(x=>x.s<=t&&t<x.en),un=D.E.length-S.length;
-  const row=x=>{const tx=`${toHM(x.s)}–${x.est?'?':toHM(x.en)} ${esc(x.e.title||'（未命名行程）')}`;return x.e.n?`<button type="button" class="it" data-tdk="${D.date}:${x.e.n}">${tx}</button>`:`<span class="it">${tx} <span class="na">・地點未定，地圖上沒有點</span></span>`};
+  const row=x=>{const tx=`<span class="tm">${toHM(x.s)}–${x.est?'?':toHM(x.en)}</span> ${esc(x.e.title||'（未命名行程）')}`;return x.e.n?`<button type="button" class="it" data-tdk="${D.date}:${x.e.n}">${tx}</button>`:`<span class="it">${tx} <span class="na">・地點未定，地圖上沒有點</span></span>`};
   let h='';if(!act.length){const nx=S.filter(x=>x.s>t).sort((a,b)=>a.s-b.s)[0];h=`<span class="mu">${toHM(t)} 沒有進行中的行程</span>`+(nx?`<span class="it mu">下一場：</span>`+row(nx):'')}
   else{if(act.length>1)h+=`<span class="ov">同時段 ${act.length} 場（時間重疊，不代表能同時到場）</span>`;h+=act.map(row).join('')}
   if(un)h+=`<span class="it mu">另有 ${un} 筆沒寫時間，不在時間軸上</span>`;if(S.some(x=>x.est))h+=`<span class="it mu">「?」＝沒寫結束時間，暫以 1 小時計</span>`;return h}

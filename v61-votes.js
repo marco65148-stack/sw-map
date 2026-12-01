@@ -4,6 +4,7 @@
    v69：彈窗改成資料卡結構（文字順序與數字不變，只多包 class 與一條細得票率條）；里界 hover／選取加克制光暈（CSS class）。
    v70：彈窗再升級為 KPI 卡（樣式在 v70.css）；內容、公式、色階 breaks 一律不變。
    v71：彈窗加 2022／2026 雙環弧形儀表與投票率細長條（樣式在 v71.css）；文字、公式、色階一律不變。
+   v73：彈窗改用 v73.js 的 2022 → 2026 SVG 曲線圖（得票數｜得票率、投票率），拿掉雙環儀表、啞鈴趨勢與細長條；lookup、公式、色階 breaks 不變。
    投票率只在彈窗。地圖不放全選區排名與「當選」。
    v64：拿掉 2024 總統得票率熱圖選項與彈窗中的總統得票率／分級；舊網址 fb=heat 回退為 sw26。 */
 (function () {
@@ -170,108 +171,32 @@
     const yr = function (y, s, v, e) {
       return '<div class="swv-yr y' + y + (y === "2026" ? " kp-hero" : "") + '"><i class="v71-key" aria-hidden="true" style="background:' + shareColor(s) + '"></i><span class="k">' + y + "：</span>" +
         '<b class="pc"><span class="cu">' + fmtPct(s) + "</span>%</b>　" +
-        '<span class="vn"><span class="cu">' + fmtN(v) + "</span>／" + fmtN(e) + " 有效票</span>" +
-        '<i class="swv-m" aria-hidden="true"><s style="transform:scaleX(' + meter(s) + ");background-color:" + shareColor(s) + '"></s><u class="kp-tk"></u></i></div>';
+        '<span class="vn"><span class="cu">' + fmtN(v) + "</span>／" + fmtN(e) + " 有效票</span></div>";
     };
     const dir = function (a) { return a === "↑" ? "up" : a === "↓" ? "down" : "flat"; };
-    /* v71：儀表板版面——左邊 2022／2026 雙環弧形儀表（.v71-g），右邊是原本兩年的文字列（.v71-rd）；
-       投票率那行後面多一組 2022／2026 細長條（.v71-to，純視覺）。文字、數字、順序、公式、色階都不變。 */
+    /* v73：拿掉 v71 雙環儀表、v72 啞鈴趨勢（.v72-tr）、得票率細條（.swv-m）與投票率細長條（.v71-to），
+       改成兩張 SVG 曲線圖（v73.js 產生、樣式在 v73.css）：得票數｜得票率接在升降 badge 後；投票率接在投票率文字列前。
+       2022／2026 讀數列改成左右兩格（.v73-rd）。文字、數字、順序、公式、色階 breaks 都不變。 */
+    const ch = window.__v73 ? window.__v73.charts(row, p) : { vote: "", turn: "" };
     return (
-      '<div class="swv-pop"><div class="swv-h">市議員得票（第6選舉區）</div>' +
-      '<div class="v71-dash">' + gauge(row, dir(row.as)) + '<div class="v71-rd">' +
+      '<div class="swv-pop v73-pop"><div class="swv-h">市議員得票（第6選舉區）</div>' +
+      '<div class="v71-rd v73-rd">' +
       yr("2022", row.s22, row.v22, row.e22) +
       yr("2026", row.s26, row.v26, row.e26) +
-      "</div></div>" +
+      "</div>" +
       '<div class="kp-ds"><span class="kp-b ' + dir(row.as) + '">得票率 ' + shareDeltaText(row) + "</span><br>" +
       '<span class="kp-b ' + dir(row.av) + '">得票數 ' + voteDeltaText(row) + "</span></div>" +
-      trend(row, dir) +
+      ch.vote +
       '<div class="kp-abc"><span class="swv-nw">2022 得票率 ABC：' + grade(row.a22) + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + grade(row.a26) + "（區內第" + row.k26 + "）</span></div>" +
-      '<div class="kp-to">投票率：2022 ' + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow +
-      '<span class="v71-to" aria-hidden="true">' + toBar("22", row.t22) + toBar("26", row.t26) + "</span></div></div>"
+      ch.turn +
+      '<div class="kp-to">投票率：2022 ' + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow + "</div></div>"
     );
   }
 
-  /* v71：弧形儀表（240°）。外環＝2026、內環＝2022，長度比例與細條 meter() 相同（兩屆共用一把尺），
-     顏色仍用 shareRamp（shareColor）；中央是得票率升降百分點（同 shareDeltaText 的規則，最多兩位小數）。
-     弧線用 pathLength=100＋stroke-dashoffset，展開動畫在 v71.css（reduced-motion 時直接顯示最終弧長）。純視覺，不影響任何計算。 */
-  function arcD(r) {
-    const cx = 40, cy = 40, a0 = 150 * Math.PI / 180, a1 = 390 * Math.PI / 180;
-    return "M" + (cx + r * Math.cos(a0)).toFixed(2) + " " + (cy + r * Math.sin(a0)).toFixed(2) +
-      "A" + r + " " + r + " 0 1 1 " + (cx + r * Math.cos(a1)).toFixed(2) + " " + (cy + r * Math.sin(a1)).toFixed(2);
-  }
-  function gauge(row, d) {
-    const abs = Math.abs(row.ds), rounded = Math.abs(Math.round(row.ds * 100) / 100);
-    let dt;
-    if (d === "flat") dt = fmtPct(abs);
-    else if (rounded < 0.01) dt = "&lt;0.01";
-    else dt = (d === "down" ? "−" : "+") + fmtPct(abs);
-    const ro = arcD(33), ri = arcD(25);
-    const off = function (s) { return (100 - Number(meter(s)) * 100).toFixed(2); };
-    /* 外環（2026）用 shareRamp 色；內環（2022）是對照基準，用中性灰（v71.css） */
-    const arc = function (cls, dd, s, col) {
-      return '<path class="tr ' + cls + '" d="' + dd + '" pathLength="100"/>' +
-        '<path class="v ' + cls + '" d="' + dd + '" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="' + off(s) + '"' + (col ? ' style="stroke:' + col + '"' : "") + "/>";
-    };
-    /* v72：外圈精密刻度環（同一把尺 0→meterMax：每 5% 一小刻、每 25% 一大刻）＋ 2026 數值端點指示點；中央數字加 .cu 一起翻動（data-fin 為最終值） */
-    const k26 = Number(meter(row.s26)), a26 = (150 + 240 * k26) * Math.PI / 180;
-    return '<div class="v71-g ' + d + '" aria-hidden="true"><svg viewBox="0 0 80 64">' +
-      '<path class="sc" d="' + ticks(false) + '"/><path class="sc mj" d="' + ticks(true) + '"/>' +
-      '<path class="tk" d="' + arcD(29) + '" pathLength="100"/>' +
-      arc("o", ro, row.s26, shareColor(row.s26)) +
-      arc("n", ri, row.s22, null) +
-      '<circle class="nd" cx="' + (40 + 33 * Math.cos(a26)).toFixed(2) + '" cy="' + (40 + 33 * Math.sin(a26)).toFixed(2) + '" r="2.4" style="stroke:' + shareColor(row.s26) + '"/>' +
-      '<text class="dv cu" x="40" y="40">' + dt + '</text><text class="du" x="40" y="51">百分點</text></svg>' +
-      '<small class="v71-gl"><i class="o" style="background:' + shareColor(row.s26) + '"></i>2026<i class="n"></i>2022</small></div>';
-  }
-  function ticks(major) {
-    let d = "";
-    for (let i = 0; i <= 20; i++) {
-      const mj = i % 5 === 0;
-      if (mj !== major) continue;
-      const a = (150 + 240 * i / 20) * Math.PI / 180, r0 = mj ? 35.6 : 37, r1 = 39.4;
-      d += "M" + (40 + r0 * Math.cos(a)).toFixed(2) + " " + (40 + r0 * Math.sin(a)).toFixed(2) +
-        "L" + (40 + r1 * Math.cos(a)).toFixed(2) + " " + (40 + r1 * Math.sin(a)).toFixed(2);
-    }
-    return d;
-  }
   /* v72：A／B／C 分級徽章（文字仍是同一個字母，只多包一層 class） */
   function grade(l) {
     if (!l) return "";
     return '<b class="v72-gr g' + l + '">' + l + "</b>";
-  }
-  /* v72：2022→2026 趨勢（啞鈴圖）。純視覺：空心點＝2022、實心點＝2026，連線顏色＝方向（升紅、降綠）。
-     得票率用兩屆共用的尺（0→meterMax，與細條／儀表同一把尺）；投票率用固定 40–90% 的尺，兩端都標出刻度值，不誇大。 */
-  function trend(row, dir) {
-    meter(0);
-    const lane = function (lb, a, b, lo, hi, dd, ax) {
-      const p = function (v) { return Math.max(0, Math.min(100, (Number(v) - lo) / (hi - lo) * 100)); };
-      const pa = p(a), pb = p(b), l = Math.min(pa, pb), w = Math.abs(pb - pa);
-      return '<div class="ln ' + dd + '"><span class="lb">' + lb + "</span>" +
-        '<span class="tk"><i class="cn" style="left:' + l.toFixed(2) + "%;width:" + w.toFixed(2) + "%;transform-origin:" + (pb >= pa ? "0" : "100%") + ' 50%"></i>' +
-        '<i class="p a" style="left:' + pa.toFixed(2) + '%"></i><i class="p b" style="left:' + pb.toFixed(2) + '%"></i></span>' +
-        '<span class="ax">' + ax + "</span></div>";
-    };
-    return '<div class="v72-tr" aria-hidden="true"><div class="hd"><span>2022 → 2026</span><span class="lg"><i class="a"></i>2022<i class="b"></i>2026</span></div>' +
-      lane("得票率", row.s22, row.s26, 0, meterMax || 100, dir(row.as), "0–" + fmtPct(meterMax || 100) + "%") +
-      lane("投票率", row.t22, row.t26, 40, 90, dir(row.at), "40–90%") +
-      "</div>";
-  }
-  function toBar(y, t) {
-    const k = Math.max(0, Math.min(1, Number(t) / 100)).toFixed(4);
-    return '<i data-y="' + y + '"><s style="transform:scaleX(' + k + ')"></s></i>';
-  }
-
-  /* v69：得票率細條只是視覺比例（以兩屆共用色階尺的最大值為滿格），不影響任何計算、色階 breaks 或顯示數字 */
-  let meterMax = 0;
-  function meter(s) {
-    if (!meterMax && SWV.rows) {
-      Object.keys(SWV.rows).forEach(function (k) {
-        const r = SWV.rows[k];
-        meterMax = Math.max(meterMax, r.s22 || 0, r.s26 || 0);
-      });
-    }
-    const k = meterMax > 0 ? s / meterMax : 0;
-    return Math.max(0.02, Math.min(1, k)).toFixed(3);
   }
   function shareColor(s) {
     const rp = SWV.meta && SWV.meta.shareRamp;
@@ -284,6 +209,16 @@
       '<br><span class="kp-sub">ABC（名單）：' + (p.abc ? grade(p.abc) + "（第" + p.abcrank + "）" : "名單無此里") + "</span>";
     return '<div class="dc">' + head + swSection(p) + "</div>";
   }
+
+  /* v73：v73.js（曲線圖）若比得票資料晚載入，重新產生已綁定的點里彈窗內容 */
+  window.__swvRebind = function () {
+    [SWV.fill, window.vote, window.abc].forEach(function (g) {
+      if (!g || !g.eachLayer) return;
+      g.eachLayer(function (l) {
+        if (l.feature && l.feature.properties && l.getPopup && l.getPopup()) l.setPopupContent(popAll(l.feature.properties));
+      });
+    });
+  };
 
   function bindPops(layer) {
     if (!layer || !layer.eachLayer) return;

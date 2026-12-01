@@ -1,0 +1,117 @@
+/* v69：資料介面的克制科技感。
+   只套在「顯示資料」的元件：點里彈窗／手機底部卡、#panel、問句結果卡（#sr .ask）、時間軸 #tdtl／行程清單、里界 hover／選取。
+   - 不改底圖、不改里界色階（shareRamp breaks／colors）、不改任何計算；得票率細條只是視覺比例。
+   - 所有動效只用 transform／opacity，且只在卡片出現時跑一次；不改寬高、不推擠版面（避免 CLS）。
+   - prefers-reduced-motion: reduce 時關掉進場、光澤與數字翻動（翻動在 v68.js 也會檢查）。
+   - body.light（白天）：發光改低調描邊，文字維持深色、對比足夠。 */
+
+:root{
+ --hl:rgba(0,229,255,.6);           /* 角落定位線 */
+ --hl2:rgba(167,139,250,.55);       /* 淡紫輔助線 */
+ --dcglow:0 0 0 1px rgba(0,229,255,.16),0 0 22px rgba(0,229,255,.10),0 12px 32px rgba(0,0,0,.45);
+ --dcnum:#e4dcff;                   /* 得票率主數字（暗色） */
+ --mono:"JetBrains Mono","SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+ --cn:linear-gradient(var(--hl),var(--hl)) left 6px top 6px/11px 1.5px no-repeat,linear-gradient(var(--hl),var(--hl)) left 6px top 6px/1.5px 11px no-repeat,linear-gradient(var(--hl),var(--hl)) right 6px bottom 6px/11px 1.5px no-repeat,linear-gradient(var(--hl),var(--hl)) right 6px bottom 6px/1.5px 11px no-repeat;
+}
+/* 自訂屬性在宣告處就算好，所以 --cn 要在 body.light 重宣告一次才會吃到淺色的 --hl */
+body.light{
+ --hl:rgba(37,99,235,.45);
+ --hl2:rgba(109,40,217,.3);
+ --dcglow:0 0 0 1px rgba(37,99,235,.14),0 4px 16px rgba(15,23,42,.14);
+ --dcnum:#4c1d95;
+ --cn:linear-gradient(var(--hl),var(--hl)) left 6px top 6px/11px 1.5px no-repeat,linear-gradient(var(--hl),var(--hl)) left 6px top 6px/1.5px 11px no-repeat,linear-gradient(var(--hl),var(--hl)) right 6px bottom 6px/11px 1.5px no-repeat,linear-gradient(var(--hl),var(--hl)) right 6px bottom 6px/1.5px 11px no-repeat;
+}
+
+/* ---------- 共用：等寬數字、進場 ---------- */
+.cu,.swv-yr .pc,.nm,.tm,#tdtl .hm,.td-li .t,#tdlb,.tdl-h small,.hc b{font-variant-numeric:tabular-nums lining-nums}
+@keyframes v69in{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes v69bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes v69sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* ---------- 1) 點里彈窗（Leaflet popup） ---------- */
+/* 注意：.leaflet-popup 本身由 Leaflet 用 transform 定位，所以進場動畫只放在內層 wrapper */
+.leaflet-popup-content-wrapper{background:var(--cn),var(--gl2);box-shadow:var(--dcglow);transform-origin:50% 100%;animation:v69in .22s cubic-bezier(.2,.8,.2,1) both}
+body.light .leaflet-popup-content-wrapper{background:var(--cn),#fff!important;border:1px solid rgba(37,99,235,.18);box-shadow:var(--dcglow)!important}
+.leaflet-popup-content .dc-li,#sbody .dc-li{font-size:15px;letter-spacing:.5px}
+.swv-pop{border-top-color:var(--bd)}
+.swv-pop .swv-h{font-size:11.5px;letter-spacing:1.5px;color:var(--mu)}
+.swv-pop .swv-h:before{content:'';display:inline-block;width:8px;height:1.5px;margin:0 6px 3px 0;vertical-align:middle;background:var(--ac)}
+.swv-yr{display:flex;flex-wrap:wrap;align-items:baseline;margin:1px 0 4px}
+.swv-yr .k{color:var(--mu);font-family:var(--mono);font-size:11.5px}
+.swv-yr .pc{font:800 15px/1.2 var(--mono);color:var(--tx)}
+.swv-yr.y2026 .pc{font-size:17px;color:var(--dcnum);text-shadow:0 0 10px rgba(167,139,250,.45)}
+body.light .swv-yr.y2026 .pc{text-shadow:none}
+.swv-yr .vn{color:var(--mu);font-size:12px}
+.swv-yr .vn .cu{color:var(--tx);font-weight:700}
+/* 得票率細條：沿用既有紫色色階（背景色由 JS 依 shareRamp 填），上面疊一層細光澤 */
+.swv-m{display:block;flex-basis:100%;height:5px;margin-top:3px;border-radius:3px;background:var(--in);overflow:hidden;transform-origin:0 50%;animation:v69bar .5s cubic-bezier(.2,.8,.2,1) both}
+.swv-m s{position:relative;display:block;height:100%;transform-origin:0 50%;border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(84,39,143,.35);background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 65%);text-decoration:none}
+.swv-m s:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(100%);animation:v69sheen .7s .25s ease-out both}
+body:not(.light) .swv-m{box-shadow:0 0 6px rgba(167,139,250,.25)}
+
+/* 手機：彈窗轉成底部卡 #sheet */
+@media (max-width:700px){
+ #sheet{background:var(--cn),var(--gl2);box-shadow:0 -1px 0 var(--hl),0 -8px 28px rgba(0,0,0,.4)}
+ body.light #sheet{background:var(--cn),#fff!important;box-shadow:0 -1px 0 rgba(37,99,235,.25),0 -4px 18px rgba(15,23,42,.12)!important}
+ #sbody>.dc,#sbody>.td-pp{animation:v69in .24s cubic-bezier(.2,.8,.2,1) both}
+}
+
+/* ---------- 2) 資料面板 #panel ---------- */
+#panel{background:var(--cn),var(--gl)!important}
+body.light #panel{background:var(--cn),#fff!important;border-color:rgba(37,99,235,.2)!important}
+#panel .sec>b:before{content:'';display:inline-block;width:8px;height:1.5px;margin:0 6px 3px 0;vertical-align:middle;background:var(--ac);opacity:.8}
+#lg.swv-lg .swv-bar{position:relative}
+#lg.swv-lg .swv-bar:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 60%)}
+#lg.swv-lg .swv-bar:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(100%);animation:v69sheen .8s .2s ease-out both}
+body:not(.light) #lg.swv-lg .swv-bar{box-shadow:0 0 8px rgba(167,139,250,.3)}
+#lg.swv-lg .swv-ax{font-family:var(--mono)}
+
+/* ---------- 3) 用一句話問地圖：結果卡（#sr .ask） ---------- */
+#srch #sr div.ask-c{position:relative}
+#srch #sr div.ask.info{background:var(--in)}
+#srch #sr div.ask-top{background:linear-gradient(var(--ac),var(--hl2)) left 0 top 8px/2px calc(100% - 16px) no-repeat,var(--in);border-radius:8px}
+#srch #sr div.ask em .cu{color:var(--tx);font-weight:700;font-family:var(--mono);font-size:.98em}
+#srch #sr div.ask.na em .cu{color:inherit}
+#srch #sr div.ask-in{animation:v69in .2s cubic-bezier(.2,.8,.2,1) both}
+body.light #srch #sr div.ask-top{background:linear-gradient(#2563eb,#7c3aed) left 0 top 8px/2px calc(100% - 16px) no-repeat,#f3f4f6}
+#srch #sr div.ask-c:not(.info):hover,#srch #sr div.ask-c:not(.info).on{background-color:rgba(0,229,255,.14)}
+body.light #srch #sr div.ask-c:not(.info):hover,body.light #srch #sr div.ask-c:not(.info).on{background-color:#e0ecff}
+
+/* ---------- 4) 時間軸 #tdtl 與行程清單 ---------- */
+body #tdtl{background:var(--cn),var(--gl)!important;box-shadow:var(--dcglow)!important;animation:v69tl .24s cubic-bezier(.2,.8,.2,1) both}
+body.light #tdtl{background:var(--cn),#fff!important;border-color:rgba(37,99,235,.2)!important}
+@keyframes v69tl{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+body #tdtl .hm{font-family:var(--mono);letter-spacing:.5px;color:var(--ac);text-shadow:0 0 10px rgba(0,229,255,.45)}
+body.light #tdtl .hm{color:#1e3a8a;text-shadow:none}
+body #tdtl .r2 .tm{font-family:var(--mono);font-weight:700;margin-right:2px}
+body:not(.light) #tdtl .r2 .tm{color:var(--ac)}
+body.light #tdtl .r2 .tm{color:#1d4ed8}
+.td-li .t,.tdl-h .nm,.tdl-d .nm{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tdl-h .nm{font-weight:800}
+#tdlb{font-variant-numeric:tabular-nums}
+/* 暗色時，清單改玻璃卡、修正原本深灰字在深底上的對比 */
+body:not(.light) #tdlist{background:var(--cn),var(--gl2);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--dcglow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body:not(.light) #tdlist .tdl-x{background:transparent;color:var(--tx)}
+body:not(.light) .tdl-h small,body:not(.light) .td-li .p{color:var(--mu)}
+body:not(.light) .td-li{border-top-color:var(--bd)}
+body:not(.light) button.td-li:hover{background:var(--in)}
+body:not(.light) .td-li .go{color:#74c0fc}
+body:not(.light) .td-li .nopt{color:#ff8787}
+body:not(.light) .tdl-min{background:var(--in);color:var(--tx);border-color:var(--bd)}
+body:not(.light) .tdl-h .nm,body:not(.light) .td-li .t{color:var(--ac)}
+body.light .tdl-h .nm{color:#1d4ed8}
+body.light #tdlist{border:1px solid rgba(37,99,235,.18)}
+
+/* ---------- 5) 里界 hover／選取光暈 ---------- */
+/* 只改線與 drop-shadow，不閃爍；里名標籤在更上層的 pane，不會被擋住 */
+.leaflet-overlay-pane path.li-hov{filter:drop-shadow(0 0 3px rgba(0,229,255,.7))}
+.leaflet-overlay-pane path.li-sel{stroke:#00e5ff;stroke-width:2.5px;stroke-opacity:1;filter:drop-shadow(0 0 2px rgba(0,229,255,.85)) drop-shadow(0 0 6px rgba(0,229,255,.35))}
+body.light .leaflet-overlay-pane path.li-hov{stroke:#0e7490;filter:drop-shadow(0 0 1.5px rgba(14,116,144,.5))}
+body.light .leaflet-overlay-pane path.li-sel{stroke:#1d4ed8;stroke-width:2.5px;filter:drop-shadow(0 0 1.5px rgba(29,78,216,.45))}
+
+/* ---------- 減少動態 ---------- */
+@media (prefers-reduced-motion:reduce){
+ .leaflet-popup-content-wrapper,#sbody>.dc,#sbody>.td-pp,#srch #sr div.ask-in,body #tdtl,.swv-m{animation:none!important}
+ .swv-m s:after,#lg.swv-lg .swv-bar:before{animation:none!important;display:none}
+ #tip,#tipq{transition:none!important}
+}

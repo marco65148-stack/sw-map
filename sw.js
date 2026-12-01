@@ -6,6 +6,7 @@ const V='sw-map-v72',SHELL='shell-'+V,TILES='tiles-v2',TILE_MAX=5000;
 /* v70：強化 HUD 科技感（新增 v70.css：地圖四角框、座標／縮放列、戰情室玻璃面板、KPI 數據卡、雷達光圈、時間軸發光軌道），仍無 3D、仍是純 2D Leaflet；圖磚快取 tiles-v2 不變；today.json 仍不進 PRE、一律走網路。 */
 /* v71：全面設計翻修（精品戰情室美學；新增 v71.css 主視覺與 v71.js：SVG 線條圖示、幾何信標標記、頂部指令列、自訂分段／下拉／開關、資料來源折疊、彈窗弧形儀表）。仍無 3D、仍是純 2D Leaflet；圖磚快取 tiles-v2 不變；today.json 仍不進 PRE、一律走網路。 */
 /* v72：修好淺色模式里名（z12 起顯示、白色 halo、重疊疏密）、淺色填色較透明；新增 v72.css／v72.js（HUD 掃描線與刻度、選中里鎖定、遙測膠囊、彈窗刻度環與趨勢）。仍無 3D、仍是純 2D Leaflet；圖磚快取 tiles-v2 不變；today.json 仍不進 PRE、一律走網路。 */
+/* 上線補齊：寫入完整 v72.js 與 CHANGES-v72.md。快取名仍為 sw-map-v72，新 worker 的 install 會以 cache:reload 重抓 PRE。 */
 const PRE=['./','index.html','data.json','manifest.webmanifest','leaflet.js','leaflet.css','leaflet.markercluster.js','MarkerCluster.css','layers.png','layers-2x.png','icon-192.png','icon-512.png','icon-180.png','icon-192-maskable.png','icon-512-maskable.png','v41-56.js','v56m.js','v41.css','v51.js','v53.js','v56.js','v57.js','v58.js','v59.js','v28.css','v30.js','v30.css','v31-55.js','v32-55.js','v32.css','sw-votes.json','v61-votes.js','v61-votes.css','v62.js','v62.css','v68.js','v69.css','v70.css','v71.css','v71.js','v72.css','v72.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(PRE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('shell-')&&k!==SHELL)||(k.startsWith('tiles-')&&k!==TILES)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

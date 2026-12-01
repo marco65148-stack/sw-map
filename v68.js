@@ -1,5 +1,5 @@
 /* v68／v69：掛在既有 2D Leaflet 主地圖上，不換引擎、不連外部 AI、不需要 API key。
-   1) 操作提示：手機也顯示一行；淡出後留一顆小「💡」可再叫出來（都是 overlay，不推擠版面）。
+   1) 操作提示：手機也顯示一行；淡出後留一顆小「提示」圓鈕（v71 起是 SVG 圖示）可再叫出來（都是 overlay，不推擠版面）。
    2) 用一句話問地圖：window.__ask(q)，由 index.html 的搜尋框呼叫；純本機規則比對（today.json、sw-votes.json、data.json 的里界與拜票點）。
    3) v69：資料卡進場與數字翻動（彈窗、手機底部卡、問句結果卡），只跑一次；prefers-reduced-motion 時不跑。
    4) v70：座標／縮放 HUD（#hudc）即時更新；仍是純 2D Leaflet。
@@ -31,7 +31,7 @@
     /* v69：手機／電腦兩種文字都已寫在 index.html，用 CSS media query 切換；
        不再由 JS 事後換字（換字會改變 #tip 高度，是 v68 手機 CLS 的來源之一）。 */
     var q = document.createElement('button');
-    q.id = 'tipq'; q.type = 'button'; q.className = 'glass'; q.textContent = '💡';
+    q.id = 'tipq'; q.type = 'button'; q.className = 'glass'; q.innerHTML = '<i class="ico i-info" aria-hidden="true"></i>'; /* v71：SVG 圖示（v71.css），不用 emoji */
     q.title = '操作提示'; q.setAttribute('aria-label', '顯示操作提示');
     tip.insertAdjacentElement('afterend', q);
     var t = null;
@@ -187,7 +187,7 @@
           var key = D.date + ':' + e.n;
           out.push({ t: '行程', n: n, s: [e.place, e.address].filter(Boolean)[0] || '在地圖上看', keep: true, cls: 'ask', fn: function () { TD.focus(key); } });
         } else {
-          var h = info(n, '📍 地點未定，地圖上沒有點'); h.t = '行程'; h.cls = 'ask info na';
+          var h = info(n, '地點未定，地圖上沒有點'); h.t = '行程'; h.cls = 'ask info na';
           out.push(h);
         }
       });

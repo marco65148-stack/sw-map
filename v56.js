@@ -1,6 +1,7 @@
 /* v70：只加視覺 class（地圖行程點與清單 now／nx、時間軸目前那幾筆 .act），行為與資料完全不變。
    v56（基於 v55）：清單「地點未定」用語、每天可收合、整份清單可收合（手機不擋地圖）。
-   v55：「📅 今日／明日行程」圖層＋「📋 行程清單」— 讀 today.json。
+   v71：chip／清單／彈窗／時間軸控制的圖示改 SVG class（ico i-*，樣式在 v71.css），不再用 emoji；行為與 id 不變。
+   v55：「今日／明日行程」圖層＋「行程清單」— 讀 today.json。
    格式：{updated, days:[{date:"YYYY-MM-DD", events:[...]}, ...]}（也相容舊單日格式 {date, updated, events}）。
    只顯示 date＝今天或明天（Asia/Taipei）的那幾天，其他一律丟掉；今天紅、明天藍；過午夜明天自動變今天、昨天自動消失。絕不顯示舊資料。 */
 (function(){
@@ -46,7 +47,7 @@ function init(m){
  m.createPane('tdP').style.zIndex=660;m.createPane('tdL').style.zIndex=640;
  const G=L.layerGroup();let J0=null,DAYS=[],MK={},sig='',tried=false,listOpen=false,MIN=false;const COL0={};
  const msg=document.createElement('div');msg.id='tdmsg';msg.textContent='沒有今日或明日的行程資料';m.getContainer().appendChild(msg);
- const C=document.getElementById('chips');C.insertAdjacentHTML('beforeend','<button type="button" id="chip-td" data-c="td" aria-pressed="false"><span class="dot"></span><span class="td-lb">📅 行程</span></button>');
+ const C=document.getElementById('chips');C.insertAdjacentHTML('beforeend','<button type="button" id="chip-td" data-c="td" aria-pressed="false"><span class="dot"></span><i class="ico i-cal" aria-hidden="true"></i><span class="td-lb">行程</span></button>');
  const b=document.getElementById('chip-td'),lb=b.querySelector('.td-lb');
  const btn=document.createElement('button');btn.type='button';btn.id='tdlb';m.getContainer().appendChild(btn);
  const pan=document.createElement('div');pan.id='tdlist';m.getContainer().appendChild(pan);
@@ -55,7 +56,7 @@ function init(m){
  const has=k=>DAYS.some(d=>d.kind===k),cnt=()=>DAYS.reduce((a,d)=>a+d.E.length,0),mkc=()=>DAYS.reduce((a,d)=>a+d.mk,0);
  const dk=()=>has('today')&&has('tomorrow')?'both':has('today')?'today':has('tomorrow')?'tomorrow':null;
  function label(){const T=DAYS.find(d=>d.kind==='today'),M=DAYS.find(d=>d.kind==='tomorrow');
-  return T&&M?`📅 今明行程（${md(T.date)}・${md(M.date)}）`:T?`📅 今日行程（${md(T.date)}）`:M?`📅 明日行程（${md(M.date)}）`:'📅 行程'}
+  return T&&M?`今明行程（${md(T.date)}・${md(M.date)}）`:T?`今日行程（${md(T.date)}）`:M?`明日行程（${md(M.date)}）`:'行程'}
  const isPast=(e,k,now)=>k==='today'&&!!(e.e||e.s)&&(e.e||e.s)<now;
  /* v70：只加視覺 class，不改行為。今天「進行中」（開始≤現在<結束，沒寫結束以 1 小時計）的行程＝now；
     今天沒有進行中時，下一場有座標的＝nx。地圖點與清單卡用這兩個 class 加雷達光圈／呼吸光框。 */
@@ -66,22 +67,23 @@ function init(m){
   DAYS.forEach(D=>{const k=D.kind,name=NAME[k],tag=`${name} ${md(D.date)}（${wk(D.date)}）`,pts=[];let n=0;
    D.E.forEach(e=>{e.n=0;if(!e.ll)return;e.n=++n;pts.push(e.ll);
     const nav=`https://www.google.com/maps/dir/?api=1&destination=${e.ll[0]},${e.ll[1]}`;
-    const h=`<div class="td-pp"><div class="td-day${k==='tomorrow'?' tmr':''}">📅 ${esc(tag)}</div><div class="pp-h">${n}. ${esc(e.title||'（未命名行程）')}</div>`+
+    const h=`<div class="td-pp"><div class="td-day${k==='tomorrow'?' tmr':''}"><i class="ico i-cal" aria-hidden="true"></i> ${esc(tag)}</div><div class="pp-h">${n}. ${esc(e.title||'（未命名行程）')}</div>`+
      `<div><b>時間</b>：${esc(md(D.date))} ${esc(e.s||'未寫')}${e.e?'–'+esc(e.e):''}</div>`+(e.place?`<div><b>地點</b>：${esc(e.place)}</div>`:'')+(e.address?`<div><b>地址</b>：${esc(e.address)}</div>`:'')+
-     (e.note?`<div>ℹ ${esc(e.note)}</div>`:'')+`<a class="td-nav" href="${nav}" target="_blank" rel="noopener">🧭 導航到這裡</a>`+
+     (e.note?`<div><i class="ico i-info" aria-hidden="true"></i> ${esc(e.note)}</div>`:'')+`<a class="td-nav" href="${nav}" target="_blank" rel="noopener"><i class="ico i-nav" aria-hidden="true"></i> 導航到這裡</a>`+
      `<div class="td-src">${esc(name)}行程 ${esc(D.date)}${J0.updated?'・資料更新 '+esc(J0.updated):''}</div></div>`;
     const mkr=L.marker(e.ll,{pane:'tdP',title:`${name}行程 ${n}`,keyboard:false,zIndexOffset:k==='today'?1100:1000,icon:L.divIcon({className:'',iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-13],html:`<div class="td-mk${k==='tomorrow'?' tmr':''}${isPast(e,k,now)?' past':''}${LV.has(e)?' '+LV.get(e):''}" data-day="${k}" data-n="${n}">${n}</div>`})}).bindPopup(h,{maxWidth:280}).addTo(G);
     mkr._tdEnd=k==='today'?(e.e||e.s||''):'';mkr._tdE=e;MK[D.date+':'+n]=mkr});
    D.mk=pts.length;
    if(pts.length>1)L.polyline(pts,{pane:'tdL',color:COL[k],weight:4,opacity:.85,dashArray:'8 7',interactive:false,className:'td-line-'+k}).addTo(G)})}
  function listHTML(){const now=tpHM(new Date()),na=cnt()-mkc(),LV=live(now);
-  return `<div class="tdl-h"><button type="button" class="tdl-min" data-tdmin="1" aria-expanded="${!MIN}">${MIN?'▴ 展開':'▾ 收合'}</button>📋 行程清單<br><small class="tdl-sum">${DAYS.map(D=>`${NAME[D.kind]} <b class="nm">${D.E.length}</b> 筆`).join('・')}${na?`；地點未定 <b class="nm">${na}</b> 筆（當提醒，地圖上沒有點）`:''}</small></div><div class="tdl-body">`+
+  return `<div class="tdl-h"><button type="button" class="tdl-min" data-tdmin="1" aria-expanded="${!MIN}">${MIN?'▴ 展開':'▾ 收合'}</button><i class="ico i-list" aria-hidden="true"></i> 行程清單<br><small class="tdl-sum">${DAYS.map(D=>`${NAME[D.kind]} <b class="nm">${D.E.length}</b> 筆`).join('・')}${na?`；地點未定 <b class="nm">${na}</b> 筆（當提醒，地圖上沒有點）`:''}</small></div><div class="tdl-body">`+
    DAYS.map(D=>{const k=D.kind,c=!!COL0[D.date];return `<button type="button" class="tdl-d${k==='tomorrow'?' tmr':''}" data-tdday="${D.date}" aria-expanded="${!c}"><span>${NAME[k]}（${esc(md(D.date))}）<small> ${esc(wk(D.date))}・<b class="nm">${D.E.length}</b> 筆</small></span><span class="cv">${c?'▸ 展開':'▾'}</span></button><div class="tdl-g${c?' col':''}">`+
     D.E.map(x=>{const p=isPast(x,k,now),tmv=`${esc(x.s||'未寫')}${x.e?'–'+esc(x.e):''}`,pl=[x.place,x.address].filter(Boolean).map(esc).join('｜');
-     const inner=`<span class="n${x.n?(p?' pst':k==='tomorrow'?' tmr':''):' na'}">${x.n?x.n:'地點未定'}</span><span><span class="t">${tmv}</span> ${esc(x.title||'（未命名行程）')}${p?'（已結束）':''}${pl?`<br><span class="p">${pl}</span>`:''}${x.n?'<br><span class="go">→ 在地圖上看</span>':'<br><span class="nopt">📍 地點未定，地圖上沒有點</span>'}</span>`;
+     const inner=`<span class="n${x.n?(p?' pst':k==='tomorrow'?' tmr':''):' na'}">${x.n?x.n:'地點未定'}</span><span><span class="t">${tmv}</span> ${esc(x.title||'（未命名行程）')}${p?'（已結束）':''}${pl?`<br><span class="p">${pl}</span>`:''}${x.n?'<br><span class="go">→ 在地圖上看</span>':'<br><span class="nopt"><i class="ico i-pin" aria-hidden="true"></i> 地點未定，地圖上沒有點</span>'}</span>`;
      const lv=LV.has(x)?' '+LV.get(x):'';return x.n?`<button type="button" class="td-li${p?' past':''}${lv}" data-tdk="${D.date}:${x.n}">${inner}</button>`:`<div class="td-li${p?' past':''}${lv}">${inner}</div>`}).join('')+'</div>'}).join('')+'</div>'}
- function place(){const cr=C.getBoundingClientRect(),mr=m.getContainer().getBoundingClientRect();const t=Math.max(10,Math.round(cr.bottom-mr.top+8));
-  btn.style.top=t+'px';const br=btn.getBoundingClientRect();msg.style.top=(btn.style.display==='block'?t+Math.round(br.height||30)+8:t)+'px';pan.style.top=(t+Math.round(br.height||30)+8)+'px';pan.style.left=btn.style.left=Math.round(cr.left-mr.left)+'px'}
+ /* v71：手機頂部指令列是「搜尋 → 圖層 chip → 拜票點／座標列 #hud」三層，清單鈕放在最下面那層之下、避開左上圖層控制鈕（left 62px） */
+ function place(){const cr=C.getBoundingClientRect(),mr=m.getContainer().getBoundingClientRect();let bot=cr.bottom;const hd=document.getElementById('hud');if(isMob()&&hd){const h=hd.getBoundingClientRect();if(h.height)bot=Math.max(bot,h.bottom)}const t=Math.max(10,Math.round(bot-mr.top+8));
+  btn.style.top=t+'px';const br=btn.getBoundingClientRect();msg.style.top=(btn.style.display==='block'?t+Math.round(br.height||30)+8:t)+'px';pan.style.top=(t+Math.round(br.height||30)+8)+'px';pan.style.left=btn.style.left=(isMob()?62:Math.round(cr.left-mr.left))+'px'}
  function openList(){if(!cnt())return;MIN=false;if(isMob()){const sh=document.getElementById('sheet'),sb=document.getElementById('sbody');if(sh&&sb){sb.innerHTML='<div class="td-sheet">'+listHTML()+'</div>';sh.classList.add('on')}listOpen=false}else listOpen=true;sync()}
  function closeList(){listOpen=false;sync()}
  btn.onclick=()=>{if(!isMob()&&listOpen)closeList();else openList()};
@@ -95,10 +97,10 @@ function init(m){
   msg.textContent=n&&!mk?'今明行程都還沒有座標，地圖上沒有點（請看行程清單）':'沒有今日或明日的行程資料';
   msg.style.display=on&&tried&&(!n||!mk)?'block':'none';
   btn.style.display=on&&n?'block':'none';['tmr','both'].forEach(c=>btn.classList.toggle(c,(c==='tmr'&&k==='tomorrow')||(c==='both'&&k==='both')));
-  btn.textContent='📋 行程清單（'+DAYS.map(D=>`${D.kind==='today'?'今':'明'} ${D.E.length}`).join('・')+'）'+(n>mk?`・地點未定 ${n-mk}`:'');
+  const bt='行程清單（'+DAYS.map(D=>`${D.kind==='today'?'今':'明'} ${D.E.length}`).join('・')+'）'+(n>mk?`・地點未定 ${n-mk}`:'');if(btn.__t!==bt){btn.__t=bt;btn.innerHTML='<i class="ico i-list" aria-hidden="true"></i><span>'+esc(bt)+'</span>'}
   pan.classList.toggle('tdmin',MIN);const sh0=document.getElementById('sheet'),sb0=document.getElementById('sbody');if(sh0)sh0.classList.toggle('tdmin',MIN&&!!(sb0&&sb0.querySelector('.td-sheet')));
   const showPan=on&&n&&listOpen&&!isMob();pan.style.display=showPan?'block':'none';
-  if(showPan){const html='<button type="button" class="tdl-x" aria-label="關閉">✕</button>'+listHTML();if(pan.__h!==html){pan.innerHTML=html;pan.__h=html;pan.querySelector('.tdl-x').onclick=closeList}}else if(pan.__h){pan.innerHTML='';pan.__h=''}
+  if(showPan){const html='<button type="button" class="tdl-x" aria-label="關閉"><i class="ico i-x" aria-hidden="true"></i></button>'+listHTML();if(pan.__h!==html){pan.innerHTML=html;pan.__h=html;pan.querySelector('.tdl-x').onclick=closeList}}else if(pan.__h){pan.innerHTML='';pan.__h=''}
   const sb=document.getElementById('sbody');if(sb&&sb.querySelector('.td-sheet')){if(on&&n){const h2=listHTML();if(sb.firstChild.__h!==h2){sb.firstChild.innerHTML=h2;sb.firstChild.__h=h2}}else{const sh=document.getElementById('sheet');sh&&sh.classList.remove('on','tdmin');sb.innerHTML=''}}
   place();tlSync()}
  /* v68：時間軸（滑桿＋播放）。依 today.json 的 start／end 在一天中移動；有座標的點亮起、其他變淡；沒座標的只在文字標「地點未定，地圖上沒有點」。
@@ -121,7 +123,7 @@ function init(m){
  function spans(D){return D.E.map(e=>{const s=toMin(e.s);if(s==null)return null;let en=toMin(e.e),est=false;if(en==null){en=Math.min(1440,s+60);est=true}else if(en<=s)en=1440;return {e,s,en,est}}).filter(Boolean)}
  function tlDay(){return DAYS.find(D=>D.date===TL.day)||null}
  function tlRange(S){if(!S.length)return [480,1320];let lo=Math.min(...S.map(x=>x.s))-30,hi=Math.max(...S.map(x=>x.en))+30;lo=Math.max(0,Math.floor(lo/30)*30);hi=Math.min(1440,Math.ceil(hi/30)*30);return [lo,hi]}
- function tlStop(){if(TL.timer){clearInterval(TL.timer);TL.timer=null}const p=tl.querySelector('[data-tl=play]');if(p){p.textContent='▶';p.setAttribute('aria-label','播放')}}
+ function tlStop(){if(TL.timer){clearInterval(TL.timer);TL.timer=null}const p=tl.querySelector('[data-tl=play]');if(p){p.innerHTML='<i class="ico i-play" aria-hidden="true"></i>';p.setAttribute('aria-label','播放')}}
  function tlMarks(){const D=tlDay(),S=D?spans(D):[],act=new Set(S.filter(x=>x.s<=TL.t&&TL.t<x.en).map(x=>x.e));
   DAYS.forEach(D2=>D2.E.forEach(e=>{if(!e.n)return;const mk=MK[D2.date+':'+e.n];const el=mk&&mk._icon&&mk._icon.querySelector('.td-mk');if(!el)return;const show=TL.touched&&!TL.hidden&&m.hasLayer(G);const on=show&&D2.date===TL.day&&act.has(e);el.classList.toggle('tl-on',on);el.classList.toggle('tl-dim',show&&!on);mk.setZIndexOffset(on?3000:(D2.kind==='today'?1100:1000))}))}
  function tlText(){const D=tlDay();if(!D)return '';const S=spans(D),t=TL.t,act=S.filter(x=>x.s<=t&&t<x.en),un=D.E.length-S.length;
@@ -137,15 +139,15 @@ function init(m){
   tl.style.display='block';tl.classList.toggle('mini',TL.hidden);tl.classList.toggle('tmr',D.kind==='tomorrow');
   const sg=[TL.hidden,D.date,lo,hi,DAYS.length].join('|');
   if(sg!==TL.sig){TL.sig=sg;tlStop();
-   tl.innerHTML=TL.hidden?'<button type="button" data-tl="open" aria-label="打開行程時間軸">⏱ 時間軸</button>':
-    `<div class="r1"><button type="button" class="dy" data-tl="day" aria-label="切換今天／明天"${DAYS.length>1?'':' disabled'}>${NAME[D.kind]} ${md(D.date)}</button><button type="button" data-tl="play" aria-label="播放">▶</button><input type="range" min="${lo}" max="${hi}" step="5" aria-label="時間"><b class="hm"></b><button type="button" data-tl="x" aria-label="收起時間軸">✕</button></div><div class="r2" aria-live="polite"></div>`;
+   tl.innerHTML=TL.hidden?'<button type="button" data-tl="open" aria-label="打開行程時間軸"><i class="ico i-clock" aria-hidden="true"></i> 時間軸</button>':
+    `<div class="r1"><button type="button" class="dy" data-tl="day" aria-label="切換今天／明天"${DAYS.length>1?'':' disabled'}>${NAME[D.kind]} ${md(D.date)}</button><button type="button" data-tl="play" aria-label="播放"><i class="ico i-play" aria-hidden="true"></i></button><input type="range" min="${lo}" max="${hi}" step="5" aria-label="時間"><b class="hm"></b><button type="button" data-tl="x" aria-label="收起時間軸"><i class="ico i-x" aria-hidden="true"></i></button></div><div class="r2" aria-live="polite"></div>`;
    const r=tl.querySelector('input[type=range]');if(r)r.oninput=()=>{TL.touched=true;tlStop();TL.t=+r.value;tlUpd()}}
   tlUpd()}
  tl.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-tl]');if(!b)return;const a=b.dataset.tl;
   if(a==='x'){TL.hidden=true;TL.touched=false;tlSync()}
   else if(a==='open'){TL.hidden=false;tlSync()}
   else if(a==='day'){const i=DAYS.findIndex(D=>D.date===TL.day);TL.day=DAYS[(i+1)%DAYS.length].date;TL.t=null;tlSync()}
-  else if(a==='play'){if(TL.timer){tlStop();return}const r=tl.querySelector('input[type=range]');const lo=+r.min,hi=+r.max;if(TL.t>=hi)TL.t=lo;TL.touched=true;b.textContent='⏸';b.setAttribute('aria-label','暫停');
+  else if(a==='play'){if(TL.timer){tlStop();return}const r=tl.querySelector('input[type=range]');const lo=+r.min,hi=+r.max;if(TL.t>=hi)TL.t=lo;TL.touched=true;b.innerHTML='<i class="ico i-pause" aria-hidden="true"></i>';b.setAttribute('aria-label','暫停');
    TL.timer=setInterval(()=>{TL.t=Math.min(hi,TL.t+10);tlUpd();if(TL.t>=hi)tlStop()},450);tlUpd()}});
  // 每 30 秒：日期變了（明天→今天、昨天消失）就重畫；否則只更新「已結束」變灰
  function tick(){if(!J0)return;const s2=parse(J0).map(d=>d.date+':'+d.kind).join(',');if(s2!==sig){draw();sync();return}

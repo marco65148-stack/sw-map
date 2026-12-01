@@ -53,7 +53,7 @@ HU.askOri=function(){try{if(window.DeviceOrientationEvent&&typeof DeviceOrientat
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#bnorth'))HU.askOri()},true);
 /* ---- 「我的位置」（#bloc）：持續定位＋跟隨＋行進方向朝上 ---- */
 const T={on:false,id:null};window.__trk=T;
-T.toggle=function(){HU.askOri();const b=$('bloc');if(!navigator.geolocation){(window.__swToast||alert)('📍 這個瀏覽器不支援定位，可改用上方搜尋找地點');return}
+T.toggle=function(){HU.askOri();const b=$('bloc');if(!navigator.geolocation){(window.__swToast||alert)('這個瀏覽器不支援定位，可改用上方搜尋找地點');return}
  if(T.on&&!HU.follow){HU.follow=true;b.classList.remove('paused');b.classList.add('on');if(HU.last)HU.followTo(HU.last);sync();return}
  if(T.on){T.stop();return}
  T.on=true;HU.follow=true;b.classList.add('on');b.title='跟隨中（再按停止）';

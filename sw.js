@@ -1,10 +1,11 @@
-const V='sw-map-v70',SHELL='shell-'+V,TILES='tiles-v2',TILE_MAX=5000;
+const V='sw-map-v71',SHELL='shell-'+V,TILES='tiles-v2',TILE_MAX=5000;
 /* v66：內容還原為 v64，快取改名以便已快取 v65 的使用者更新。today.json 仍不進 PRE。 */
 /* v67：內容為 v64 功能，只拿掉畫面上的候選人姓名；快取改名讓使用者拿到新文字。 */
 /* v68：data.json 瘦身（只留 V、CV）；新增 v68.js（提示、用一句話問地圖；v68 另有 3D 開關，v69 已拿掉）與行程時間軸。today.json 仍不進快取。 */
 /* v69：已拿掉 3D 模式（不再載入 3D 函式庫、不再連外部 3D 底圖，相關快取例外一併移除）；資料介面加克制的科技感（新增 v69.css），並修手機 CLS。2D 底圖仍是 OSM／國土測繪，圖磚快取 tiles-v2 不變。v68.js 仍在 PRE（內容只剩提示＋問地圖＋資料卡動效）。today.json 仍不進 PRE、一律走網路。 */
 /* v70：強化 HUD 科技感（新增 v70.css：地圖四角框、座標／縮放列、戰情室玻璃面板、KPI 數據卡、雷達光圈、時間軸發光軌道），仍無 3D、仍是純 2D Leaflet；圖磚快取 tiles-v2 不變；today.json 仍不進 PRE、一律走網路。 */
-const PRE=['./','index.html','data.json','manifest.webmanifest','leaflet.js','leaflet.css','leaflet.markercluster.js','MarkerCluster.css','layers.png','layers-2x.png','icon-192.png','icon-512.png','icon-180.png','icon-192-maskable.png','icon-512-maskable.png','v41-56.js','v56m.js','v41.css','v51.js','v53.js','v56.js','v57.js','v58.js','v59.js','v28.css','v30.js','v30.css','v31-55.js','v32-55.js','v32.css','sw-votes.json','v61-votes.js','v61-votes.css','v62.js','v62.css','v68.js','v69.css','v70.css'];
+/* v71：全面設計翻修（精品戰情室美學；新增 v71.css 主視覺與 v71.js：SVG 線條圖示、幾何信標標記、頂部指令列、自訂分段／下拉／開關、資料來源折疊、彈窗弧形儀表）。仍無 3D、仍是純 2D Leaflet；圖磚快取 tiles-v2 不變；today.json 仍不進 PRE、一律走網路。 */
+const PRE=['./','index.html','data.json','manifest.webmanifest','leaflet.js','leaflet.css','leaflet.markercluster.js','MarkerCluster.css','layers.png','layers-2x.png','icon-192.png','icon-512.png','icon-180.png','icon-192-maskable.png','icon-512-maskable.png','v41-56.js','v56m.js','v41.css','v51.js','v53.js','v56.js','v57.js','v58.js','v59.js','v28.css','v30.js','v30.css','v31-55.js','v32-55.js','v32.css','sw-votes.json','v61-votes.js','v61-votes.css','v62.js','v62.css','v68.js','v69.css','v70.css','v71.css','v71.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(PRE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('shell-')&&k!==SHELL)||(k.startsWith('tiles-')&&k!==TILES)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 let trimming=false;async function trim(){if(trimming)return;trimming=true;try{const c=await caches.open(TILES);const ks=await c.keys();for(let i=0;i<ks.length-TILE_MAX;i++)await c.delete(ks[i])}finally{trimming=false}}

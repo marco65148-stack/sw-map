@@ -22,7 +22,7 @@
     const me = $('swme');
     if (me && me.classList.contains('on')) {
       me.className = 'paused';
-      me.textContent = '📍 回到我的位置';
+      me.textContent = '回到我的位置';
     }
   }
 

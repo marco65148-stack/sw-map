@@ -1,6 +1,7 @@
 /* v31-55：可編輯圖層（拜票點）＋到訪時間；v55 起移除全聯／市場／公園圖層（明洲 2026-11-23）。資料存在本瀏覽器 localStorage（key: swPOI1），可匯出／匯入 JSON。無 API key。 */
 (function(){
-const KEY='swPOI1',CATS={cv:'拜票點'},ICON={cv:'📌'};
+/* v71：圖示改 SVG class（ico i-*，樣式在 v71.css），不再用 emoji；功能與 id 不變 */
+const KEY='swPOI1',CATS={cv:'拜票點'},ICON={cv:'<i class="ico i-hex" aria-hidden="true"></i>'},IC=n=>'<i class="ico i-'+n+'" aria-hidden="true"></i>';
 let st=null,DEF={cv:[]},LY={},addCat=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function go(){const m=window.__map;if(!m||!document.getElementById('tools'))return setTimeout(go,200);init(m)}
@@ -13,7 +14,7 @@ function icon(c,x){const t=x.time?`<i>${esc(x.time)}</i>`:'';
  const lab=ICON[c]+' '+esc(x.name);
  return L.divIcon({className:'',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-12],html:`<div class="poi-mk poi-${c}" title="${esc(x.name)}">${lab}${t}</div>`})}
 function pop(c,x){const info=[x.date&&('日期：'+esc(x.date)),x.time&&('<b>到訪時間：'+esc(x.time)+'</b>'),x.addr&&('地址：'+esc(x.addr)),x.hours&&('營業：'+esc(x.hours)),x.type&&('<b>'+esc(x.type)+'</b>'),x.kind&&('類型：'+esc(x.kind)),x.area&&('面積約 '+Math.round(x.area).toLocaleString()+' ㎡'),x.note&&('備註：'+esc(x.note)),x.src&&('<small style="opacity:.6">來源：'+esc(x.src)+'</small>'),x.osm&&('<small><a href="'+esc(x.osm)+'" target="_blank" rel="noopener">OSM</a></small>')].filter(Boolean).join('<br>');
- return `<div class="poi-pop" data-id="${esc(x.id)}"><b>${ICON[c]} ${esc(x.name)}</b><br><small>${CATS[c]}</small><br>${info}<br><button type="button" onclick="__poi.edit('${esc(x.id)}')">✏️ 編輯／時間</button><button type="button" onclick="__poi.del('${esc(x.id)}')">🗑 刪除</button></div>`}
+ return `<div class="poi-pop" data-id="${esc(x.id)}"><b>${ICON[c]} ${esc(x.name)}</b><br><small>${CATS[c]}</small><br>${info}<br><button type="button" onclick="__poi.edit('${esc(x.id)}')">${IC('edit')} 編輯／時間</button><button type="button" onclick="__poi.del('${esc(x.id)}')">${IC('trash')} 刪除</button></div>`}
 function draw(){const m=window.__map;for(const c in CATS){const g=LY[c];g.clearLayers();st.items[c].forEach(x=>{
   const mk=L.marker([x.lat,x.lon],{icon:icon(c,x),zIndexOffset:x.time?800:0});mk.__id=x.id;mk.bindPopup(pop(c,x),{maxWidth:280});g.addLayer(mk)})}
  list();sync()}
@@ -23,7 +24,7 @@ function list(){const el=document.getElementById('poiL');if(!el)return;const f=d
  let a=all().filter(x=>f==='timed'?!!x.time:x.cat===f);
  a.sort((p,q)=>((p.date||'')+String(hm(p.time)).padStart(5,'0')).localeCompare((q.date||'')+String(hm(q.time)).padStart(5,'0'))||p.name.localeCompare(q.name,'zh-Hant'));
  let nx=false;el.innerHTML=a.length?a.map(x=>{let cl='';if(f==='timed'&&now<1e9&&x.time){if(hm(x.time)<now)cl='past';else if(!nx){cl='next';nx=true}}
-  return `<div class="it ${cl}" data-id="${esc(x.id)}"><span class="tm">${esc(x.time||'—')}</span><span class="n"><b>${ICON[x.cat]} ${esc(x.name)}</b><small>${esc([x.date,x.addr||x.note].filter(Boolean).join('｜'))}</small></span><button type="button" data-a="e">✏️</button><button type="button" data-a="d">🗑</button></div>`}).join(''):'<div style="opacity:.7;padding:8px 0">（尚無資料'+(f==='cv'?'，按「＋新增」在地圖上加拜票點':'')+(f==='timed'?'；在任一點按「編輯」填到訪時間即會出現在這裡':'')+'）</div>';
+  return `<div class="it ${cl}" data-id="${esc(x.id)}"><span class="tm">${esc(x.time||'—')}</span><span class="n"><b>${ICON[x.cat]} ${esc(x.name)}</b><small>${esc([x.date,x.addr||x.note].filter(Boolean).join('｜'))}</small></span><button type="button" data-a="e" aria-label="編輯">${IC('edit')}</button><button type="button" data-a="d" aria-label="刪除">${IC('trash')}</button></div>`}).join(''):'<div style="opacity:.7;padding:8px 0">（尚無資料'+(f==='cv'?'，按「＋新增」在地圖上加拜票點':'')+(f==='timed'?'；在任一點按「編輯」填到訪時間即會出現在這裡':'')+'）</div>';
  document.getElementById('poiN').textContent=a.length+' 筆'}
 function fly(id){const[c,x]=find(id);if(!x)return;const m=window.__map;if(!m.hasLayer(LY[c]))LY[c].addTo(m);m.setView([x.lat,x.lon],Math.max(m.getZoom(),17));setTimeout(()=>{LY[c].eachLayer(l=>{if(l.__id===id)l.openPopup()})},350);if(innerWidth<=760)document.getElementById('poi').classList.remove('on')}
 function form(c,x,isNew){const F=document.getElementById('poiF');F.innerHTML=`<form><b>${isNew?'新增':'編輯'}${CATS[c]}</b>
@@ -32,7 +33,7 @@ function form(c,x,isNew){const F=document.getElementById('poiF');F.innerHTML=`<f
  <label>到訪時間 <input type="time" name="time" value="${esc(x.time||'')}"> <button type="button" data-a="clr">清除時間</button></label>
  <label>備註 <textarea name="note" rows="2" style="flex:1">${esc(x.note||'')}</textarea></label>
  <small style="opacity:.7">位置：${(+x.lat).toFixed(5)}, ${(+x.lon).toFixed(5)}</small>
- <div class="btns">${isNew?'':'<button type="button" data-a="del" style="color:#b91c1c">🗑 刪除</button>'}<button type="button" data-a="cancel">取消</button><button type="submit" style="background:#2563eb;color:#fff">💾 儲存</button></div></form>`;
+ <div class="btns">${isNew?'':'<button type="button" data-a="del" style="color:#b91c1c">'+IC('trash')+' 刪除</button>'}<button type="button" data-a="cancel">取消</button><button type="submit" style="background:#2563eb;color:#fff">${IC('save')} 儲存</button></div></form>`;
  F.classList.add('on');const fm=F.querySelector('form');fm.name.focus();
  fm.querySelector('[data-a=clr]').onclick=()=>{fm.time.value=''};fm.querySelector('[data-a=cancel]').onclick=()=>F.classList.remove('on');
  const d=fm.querySelector('[data-a=del]');if(d)d.onclick=()=>{F.classList.remove('on');del(x.id)};
@@ -53,13 +54,13 @@ function init(m){st=seed();
  LY.cv=L.layerGroup();
  if(st.on.cv!==false)LY.cv.addTo(m);
  m.createPane&&0;
- const t=document.getElementById('tools');t.insertAdjacentHTML('beforeend','<button id="bpoi" class="glass" title="拜票點：開關、到訪時間、新增刪除">📍</button>');
- document.body.insertAdjacentHTML('beforeend',`<div id="poi" class="glass"><h3>📍 行程點 <span><small id="poiN"></small> <button type="button" id="poiX">✕</button></span></h3>
+ const t=document.getElementById('tools');t.insertAdjacentHTML('beforeend','<button id="bpoi" class="glass" title="拜票點：開關、到訪時間、新增刪除" aria-label="拜票點編輯器"><i class="ico i-pin" aria-hidden="true"></i></button>');
+ document.body.insertAdjacentHTML('beforeend',`<div id="poi" class="glass"><h3>${IC('pin')} 行程點 <span><small id="poiN"></small> <button type="button" id="poiX" aria-label="關閉">${IC('x')}</button></span></h3>
  <div class="row">${Object.keys(CATS).map(c=>`<label><input type="checkbox" id="poiOn-${c}">${ICON[c]}${CATS[c]}</label>`).join('')}</div>
   <div class="row"><button type="button" data-add="cv">＋拜票點</button></div>
- <div class="row"><label>清單 <select id="poiCat"><option value="timed">⏱ 有到訪時間（依時間）</option><option value="cv">📌 拜票點</option></select></label></div>
+ <div class="row"><label>清單 <select id="poiCat"><option value="timed">有到訪時間（依時間）</option><option value="cv">拜票點</option></select></label></div>
  <div id="poiL"></div>
- <div class="row" style="margin-top:10px"><button type="button" id="poiExp">⬇️ 匯出</button><button type="button" id="poiImpB">⬆️ 匯入</button><input type="file" id="poiImp" accept="application/json,.json" hidden><button type="button" id="poiRst">↺ 還原預設</button></div>
+ <div class="row" style="margin-top:10px"><button type="button" id="poiExp">${IC('down')} 匯出</button><button type="button" id="poiImpB">${IC('up')} 匯入</button><input type="file" id="poiImp" accept="application/json,.json" hidden><button type="button" id="poiRst">↺ 還原預設</button></div>
  <small style="opacity:.7">資料只存在這台裝置的這個瀏覽器（重開仍在；換手機／換瀏覽器或清除網站資料就看不到）。要搬到別台請用「匯出／匯入」。「有到訪時間」清單會依現在時間標出已過（淡）與下一站（紅）。</small></div>
  <div id="poiHint" class="glass"></div><div id="poiF"></div>`);
  const P=document.getElementById('poi');document.getElementById('bpoi').onclick=()=>{P.classList.toggle('on');list()};document.getElementById('poiX').onclick=()=>P.classList.remove('on');

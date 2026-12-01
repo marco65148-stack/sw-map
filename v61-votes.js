@@ -3,6 +3,7 @@
    得票率 ABC 可切換：舊名單／2022 得票率／2026 得票率。
    v69：彈窗改成資料卡結構（文字順序與數字不變，只多包 class 與一條細得票率條）；里界 hover／選取加克制光暈（CSS class）。
    v70：彈窗再升級為 KPI 卡（樣式在 v70.css）；內容、公式、色階 breaks 一律不變。
+   v71：彈窗加 2022／2026 雙環弧形儀表與投票率細長條（樣式在 v71.css）；文字、公式、色階一律不變。
    投票率只在彈窗。地圖不放全選區排名與「當選」。
    v64：拿掉 2024 總統得票率熱圖選項與彈窗中的總統得票率／分級；舊網址 fb=heat 回退為 sw26。 */
 (function () {
@@ -156,21 +157,59 @@
        2026 那一行是主 KPI（.kp-hero，大號等寬數字）；細條加刻度（.kp-tk，純裝飾）；
        升降兩行包成 badge（.kp-b up／down／flat，顏色同既有箭頭：升紅、降綠）；ABC 與投票率各一列。 */
     const yr = function (y, s, v, e) {
-      return '<div class="swv-yr y' + y + (y === "2026" ? " kp-hero" : "") + '"><span class="k">' + y + "：</span>" +
+      return '<div class="swv-yr y' + y + (y === "2026" ? " kp-hero" : "") + '"><i class="v71-key" aria-hidden="true" style="background:' + shareColor(s) + '"></i><span class="k">' + y + "：</span>" +
         '<b class="pc"><span class="cu">' + fmtPct(s) + "</span>%</b>　" +
         '<span class="vn"><span class="cu">' + fmtN(v) + "</span>／" + fmtN(e) + " 有效票</span>" +
         '<i class="swv-m" aria-hidden="true"><s style="transform:scaleX(' + meter(s) + ");background-color:" + shareColor(s) + '"></s><u class="kp-tk"></u></i></div>';
     };
     const dir = function (a) { return a === "↑" ? "up" : a === "↓" ? "down" : "flat"; };
+    /* v71：儀表板版面——左邊 2022／2026 雙環弧形儀表（.v71-g），右邊是原本兩年的文字列（.v71-rd）；
+       投票率那行後面多一組 2022／2026 細長條（.v71-to，純視覺）。文字、數字、順序、公式、色階都不變。 */
     return (
       '<div class="swv-pop"><div class="swv-h">市議員得票（第6選舉區）</div>' +
+      '<div class="v71-dash">' + gauge(row, dir(row.as)) + '<div class="v71-rd">' +
       yr("2022", row.s22, row.v22, row.e22) +
       yr("2026", row.s26, row.v26, row.e26) +
+      "</div></div>" +
       '<div class="kp-ds"><span class="kp-b ' + dir(row.as) + '">得票率 ' + shareDeltaText(row) + "</span><br>" +
       '<span class="kp-b ' + dir(row.av) + '">得票數 ' + voteDeltaText(row) + "</span></div>" +
       '<div class="kp-abc"><span class="swv-nw">2022 得票率 ABC：' + row.a22 + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + row.a26 + "（區內第" + row.k26 + "）</span></div>" +
-      '<div class="kp-to">投票率：2022 ' + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow + "</div></div>"
+      '<div class="kp-to">投票率：2022 ' + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow +
+      '<span class="v71-to" aria-hidden="true">' + toBar("22", row.t22) + toBar("26", row.t26) + "</span></div></div>"
     );
+  }
+
+  /* v71：弧形儀表（240°）。外環＝2026、內環＝2022，長度比例與細條 meter() 相同（兩屆共用一把尺），
+     顏色仍用 shareRamp（shareColor）；中央是得票率升降百分點（同 shareDeltaText 的規則，最多兩位小數）。
+     弧線用 pathLength=100＋stroke-dashoffset，展開動畫在 v71.css（reduced-motion 時直接顯示最終弧長）。純視覺，不影響任何計算。 */
+  function arcD(r) {
+    const cx = 40, cy = 40, a0 = 150 * Math.PI / 180, a1 = 390 * Math.PI / 180;
+    return "M" + (cx + r * Math.cos(a0)).toFixed(2) + " " + (cy + r * Math.sin(a0)).toFixed(2) +
+      "A" + r + " " + r + " 0 1 1 " + (cx + r * Math.cos(a1)).toFixed(2) + " " + (cy + r * Math.sin(a1)).toFixed(2);
+  }
+  function gauge(row, d) {
+    const abs = Math.abs(row.ds), rounded = Math.abs(Math.round(row.ds * 100) / 100);
+    let dt;
+    if (d === "flat") dt = fmtPct(abs);
+    else if (rounded < 0.01) dt = "&lt;0.01";
+    else dt = (d === "down" ? "−" : "+") + fmtPct(abs);
+    const ro = arcD(33), ri = arcD(25);
+    const off = function (s) { return (100 - Number(meter(s)) * 100).toFixed(2); };
+    /* 外環（2026）用 shareRamp 色；內環（2022）是對照基準，用中性灰（v71.css） */
+    const arc = function (cls, dd, s, col) {
+      return '<path class="tr ' + cls + '" d="' + dd + '" pathLength="100"/>' +
+        '<path class="v ' + cls + '" d="' + dd + '" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="' + off(s) + '"' + (col ? ' style="stroke:' + col + '"' : "") + "/>";
+    };
+    return '<div class="v71-g ' + d + '" aria-hidden="true"><svg viewBox="0 0 80 64">' +
+      '<path class="tk" d="' + arcD(29) + '" pathLength="100"/>' +
+      arc("o", ro, row.s26, shareColor(row.s26)) +
+      arc("n", ri, row.s22, null) +
+      '<text class="dv" x="40" y="40">' + dt + '</text><text class="du" x="40" y="51">百分點</text></svg>' +
+      '<small class="v71-gl"><i class="o" style="background:' + shareColor(row.s26) + '"></i>2026<i class="n"></i>2022</small></div>';
+  }
+  function toBar(y, t) {
+    const k = Math.max(0, Math.min(1, Number(t) / 100)).toFixed(4);
+    return '<i data-y="' + y + '"><s style="transform:scaleX(' + k + ')"></s></i>';
   }
 
   /* v69：得票率細條只是視覺比例（以兩屆共用色階尺的最大值為滿格），不影響任何計算、色階 breaks 或顯示數字 */

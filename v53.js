@@ -12,7 +12,7 @@ function pop(o){const tel=o.t.length?o.t.map(t=>`<a class="lo-tel" href="tel:${e
  `<div><b>里長</b>：${esc(o.c)}</div><div><b>地址</b>：${esc(o.a)}</div><div><b>電話</b>：${tel}</div>`+
  (o.n?`<div class="lo-note"><i class="ico i-info" aria-hidden="true"></i> ${esc(o.n)}</div>`:'')+(o.w?`<div class="lo-warn"><i class="ico i-warn" aria-hidden="true"></i> ${esc(o.w)}</div>`:'')+
  `<div class="lo-act"><a class="lo-nav" href="${nav}" target="_blank" rel="noopener"><i class="ico i-nav" aria-hidden="true"></i> 導航到這裡</a></div>`+
- `<div class="lo-src">來源：里長姓名依中選會 115 年村里長選舉開票結果；地址與電話依<a href="${esc(o.u)}" target="_blank" rel="noopener">${esc(o.d)}區公所 里辦公處一覽表</a>（該頁資料更新 ${esc(o.up)}；2026-11-22 擷取）・點位：臺北市門牌位置數值資料</div></div>`}
+ `<div class="lo-src">來源：里長姓名依 115 年村里長選舉開票結果；地址與電話依<a href="${esc(o.u)}" target="_blank" rel="noopener">${esc(o.d)}區公所 里辦公處一覽表</a>（該頁資料更新 ${esc(o.up)}；2026-11-22 擷取）・點位：臺北市門牌位置數值資料</div></div>`}
 function init(m){
  if(!document.getElementById('locss')){const s=document.createElement('style');s.id='locss';s.textContent=
  '.lo-mk{width:26px;height:26px;border-radius:50%;background:#7048e8;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font:14px/1 system-ui}'+

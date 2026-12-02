@@ -1,0 +1,112 @@
+/* v76：服務成果圖層、內部拜訪紀錄（staff=1）、列印 A4 焦點簡報。在 v75.css 之後載入。
+   圖示沿用 v71 .ico 的 mask 做法（SVG 線條、stroke 1.5），不用 emoji。 */
+
+/* ---------- 服務成果圖示（類別） ---------- */
+.v76-i-road{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 20.5 10 3.5M17 20.5 14 3.5M12 5.5v2.2M12 10.9v2.2M12 16.3v2.2'/%3E%3C/svg%3E")}
+.v76-i-park{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20.5v-6M12 14.5c-3.4 0-5.8-2.1-5.8-5S8.8 3.5 12 3.5s5.8 2.4 5.8 5.5-2.4 5.5-5.8 5.5zM8 20.5h8'/%3E%3C/svg%3E")}
+.v76-i-walk{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='13.2' cy='4.6' r='1.7'/%3E%3Cpath d='M10.5 20.5 12.6 14l-2.3-2.4.9-4.1 2.8 2.4 2.6.9M11.2 7.5 8.4 9.6v3M12.6 14l2.2 6.5'/%3E%3C/svg%3E")}
+.v76-i-traffic{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='3' width='8' height='18' rx='3'/%3E%3Ccircle cx='12' cy='7.5' r='1.4'/%3E%3Ccircle cx='12' cy='12' r='1.4'/%3E%3Ccircle cx='12' cy='16.5' r='1.4'/%3E%3C/svg%3E")}
+.v76-i-other{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='m8.4 12.2 2.5 2.5 4.7-5'/%3E%3C/svg%3E")}
+
+/* 類別色（深色模式；淺色另設） */
+.v76-am,.v76-cat{--c:#a7f3d0}
+.c-road{--c:#fcd34d}.c-park{--c:#86efac}.c-walk{--c:#93c5fd}.c-traffic{--c:#fca5a5}.c-other{--c:#c4b5fd}
+body.light .c-road{--c:#b45309}body.light .c-park{--c:#15803d}body.light .c-walk{--c:#1d4ed8}body.light .c-traffic{--c:#b91c1c}body.light .c-other{--c:#6d28d9}
+
+/* 地圖標記（同 v71 里辦標記的幾何方塊風格） */
+.v76-am{width:24px;height:24px;margin:1px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;
+ background:rgba(9,14,24,.88);border:1.5px solid var(--c);color:var(--c);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.v76-am .ico{width:14px;height:14px;vertical-align:0}
+body.light .v76-am{background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.25)}
+.v76-am.sm{display:inline-grid;width:18px;height:18px;margin:0 4px 0 0;box-shadow:none;vertical-align:middle}
+.v76-am.sm .ico{width:11px;height:11px}
+
+/* 標記彈窗卡 */
+.v76-ac{font-size:13px;line-height:1.5;max-width:260px}
+.v76-ac-h{display:flex;gap:6px;align-items:flex-start;font-weight:800;margin-bottom:4px}
+.v76-ac-h .ico{width:16px;height:16px;margin-top:2px;color:var(--ac)}
+.v76-ac-s{margin-bottom:6px}
+.v76-ac-m{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--mu);margin-bottom:6px}
+.v76-ac-a{font-weight:700}
+.v76-cat{display:inline-block;padding:0 6px;border-radius:999px;border:1px solid var(--c);color:var(--c);font-size:11px;line-height:1.5;font-weight:700}
+
+/* 點里彈窗區塊 */
+.v76-ach,.v76-vis{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--bd,rgba(148,163,184,.25));background:var(--in,rgba(255,255,255,.04));font-size:12.5px;line-height:1.5}
+.v76-h{display:flex;align-items:center;gap:6px;font-weight:800;margin-bottom:4px}
+.v76-h .ico{width:15px;height:15px;color:var(--ac);vertical-align:0}
+.v76-ach ul{margin:0;padding:0;list-style:none}
+.v76-ach li{padding:4px 0;border-top:1px dashed var(--bd,rgba(148,163,184,.25))}
+.v76-ach li:first-child{border-top:none}
+.v76-ach li b{margin:0 6px}
+.v76-ach li small{color:var(--mu)}
+
+.v76-vis{border-color:rgba(251,191,36,.45)}
+body.light .v76-vis{border-color:#f59e0b}
+.v76-vnow b{font-variant-numeric:tabular-nums}
+.v76-ago{margin-left:8px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;color:#fff}
+.v76-ago.b-g{background:#2e9d57}.v76-ago.b-y{background:#b88a00}.v76-ago.b-r{background:#d64545}
+.v76-vnote{color:var(--mu);word-break:break-all}
+.v76-none{color:var(--mu)}
+.v76-vf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.v76-vf input{font:inherit;font-size:13px;min-height:30px;padding:2px 6px;border-radius:7px;border:1px solid var(--bd,rgba(148,163,184,.35));background:transparent;color:inherit;box-sizing:border-box}
+.v76-vf .v76-vd{flex:0 0 auto}
+.v76-vf .v76-vn{flex:1 1 140px;min-width:0}
+.v76-vb{font:600 12px/1 var(--sans,system-ui);min-height:30px;padding:0 10px;border-radius:7px;cursor:pointer;
+ border:1px solid rgba(251,191,36,.55);background:transparent;color:inherit}
+.v76-vb.pri{background:rgba(251,191,36,.18)}
+.v76-vb:disabled{opacity:.4;cursor:default}
+body.light .v76-vb{border-color:#f59e0b;color:#92400e;background:#fff}
+body.light .v76-vb.pri{background:#fffbeb}
+body.light .v76-vf input{background:#fff;border-color:#cbd5e1}
+.v76-vmsg{min-height:0;font-size:11.5px;color:var(--k-dn,#2e7d32);margin-top:2px}
+.v76-vmsg:empty{display:none}
+.v76-vmsg.err{color:var(--k-up,#c62828)}
+.v76-vsrc{font-size:10.5px;color:var(--mu);margin-top:4px}
+@media (max-width:700px){.v76-vb,.v76-vf input{min-height:40px}.v76-vf input{font-size:16px}}
+
+/* ---------- 面板 ---------- */
+body #panel .v76-pb{display:inline-flex;align-items:center;gap:6px;min-height:30px!important;padding:0 10px!important;font:600 12px/1 var(--sans,system-ui)!important;
+ border-radius:8px!important;background:transparent!important;color:var(--ac)!important;border:1px solid var(--k-line2,rgba(148,163,184,.4))!important;box-shadow:none!important;cursor:pointer}
+body #panel .v76-pb .ico{width:15px;height:15px;vertical-align:0}
+body.light #panel .v76-pb{background:#fff!important;color:#0369a1!important;border-color:#cbd5e1!important}
+@media (max-width:700px){body #panel .v76-pb{min-height:44px!important}}
+.v76-prw small{display:block;font-size:11px;color:var(--mu);margin-top:4px}
+#panel .v76-ach-p label.v71-tg{margin-bottom:4px}
+.v76-amsg{font-size:12px;color:var(--tx)}
+.v76-amsg small{display:block;font-size:11px;color:var(--mu)}
+.v76-empty{color:var(--mu)}
+.v76-alg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;margin-top:4px}
+.v76-alg span{display:inline-flex;align-items:center}
+.v76-fmt{margin-top:4px;font-size:11.5px}
+.v76-fmt summary{cursor:pointer;color:var(--ac)}
+.v76-fmt p{margin:4px 0}
+.v76-fmt dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:4px 0}
+.v76-fmt dt{font-family:ui-monospace,monospace;font-weight:700}
+.v76-fmt dd{margin:0;color:var(--mu)}
+#v76-vbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+#v76-vcnt{font-size:11.5px;color:var(--mu);flex:1 0 100%}
+
+/* ---------- 列印 ---------- */
+#v76-print{display:none}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+ body.v76-pr-on::before,body.v76-pr-on::after{display:none!important}
+ body.v76-pr-on>*:not(#v76-print){display:none!important}
+ body.v76-pr-on #v76-print{display:block!important;position:static!important;color:#000;background:#fff;
+  font:10.5pt/1.45 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #v76-print .v76-pg{break-after:page;page-break-after:always}
+ #v76-print .v76-pg:last-child{break-after:auto;page-break-after:auto}
+ #v76-print h1{font-size:17pt;margin:0 0 2mm;border-bottom:1.5pt solid #000;padding-bottom:1mm}
+ #v76-print h2{font-size:12pt;margin:5mm 0 1.5mm;break-after:avoid;page-break-after:avoid}
+ #v76-print .v76-pm{font-size:9pt;color:#333;margin-bottom:3mm}
+ #v76-print table{width:100%;border-collapse:collapse;table-layout:auto}
+ #v76-print thead{display:table-header-group}
+ #v76-print tr{break-inside:avoid;page-break-inside:avoid}
+ #v76-print th,#v76-print td{border:.6pt solid #555;padding:1.2mm 2mm;text-align:left;vertical-align:top;color:#000}
+ #v76-print thead th{background:#e5e5e5;font-weight:700}
+ #v76-print .v76-ps th{width:22mm;background:#f2f2f2}
+ #v76-print td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+ #v76-print td.na{text-align:center;color:#444}
+ #v76-print .v76-pr{font-size:8.5pt;color:#333;margin-top:4mm}
+}

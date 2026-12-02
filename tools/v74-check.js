@@ -50,8 +50,8 @@ C.cands.forEach((c, i) => {
 });
 console.log('新進（2022 未參選本選區）', fresh, '人｜加總不符', bad, '人');
 
-/* self 與 sw-votes.json（本席得票）逐里一致性 */
+/* self 與 sw-votes.json（self 得票）逐里一致性 */
 const si = C.cands.findIndex((c) => c.self);
 let selfBad = 0;
 sk.forEach((k) => { const x = C.rows[k] && C.rows[k][si], r = S.rows[k]; if (!x || x[0] !== r.v26 || x[1] !== r.v22) selfBad++; });
-console.log('本席 council-votes vs sw-votes 逐里不一致', selfBad, '里');
+console.log('self council-votes vs sw-votes 逐里不一致', selfBad, '里');

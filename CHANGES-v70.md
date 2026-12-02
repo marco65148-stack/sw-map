@@ -89,7 +89,7 @@
 ## 驗證狀況
 
 - 有做的靜態檢查：
-  - 在 `index.html`、`sw.js`、`v56.js`、`v61-votes.js`、`v68.js`、`v70.css` 中 grep 姓名字串、`maplibre`、`openfreemap`、`當選`、`第13席`：本次新增或改過的內容 0 筆。`v61-votes.js` 第 6 行原本就有一句註解寫「地圖不放…『當選』」，不是這次加的。
+  - 在 `index.html`、`sw.js`、`v56.js`、`v61-votes.js`、`v68.js`、`v70.css` 中 grep 姓名字串、`maplibre`、`openfreemap`、`當選`、席次字樣：本次新增或改過的內容 0 筆。`v61-votes.js` 第 6 行原本就有一句註解寫「地圖不放…『當選』」，不是這次加的。
   - `v70.css` 大括號成對（222／222）。
   - `git status` 確認 `today.json`、`data.json`、`sw-votes.json` 沒動。
 - 這個環境不允許執行 `node --check`，所以 JS 語法是逐段人工核對的。照指示沒有跑瀏覽器測試。

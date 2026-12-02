@@ -6,11 +6,12 @@
    v71：彈窗加 2022／2026 雙環弧形儀表與投票率細長條（樣式在 v71.css）；文字、公式、色階一律不變。
    v73：彈窗改用 v73.js 的 2022 → 2026 SVG 曲線圖（得票數｜得票率、投票率），拿掉雙環儀表、啞鈴趨勢與細長條；lookup、公式、色階 breaks 不變。
    投票率只在彈窗。地圖不放全選區排名與「當選」。
-   v64：拿掉 2024 總統得票率熱圖選項與彈窗中的總統得票率／分級；舊網址 fb=heat 回退為 sw26。 */
+   v64：拿掉 2024 總統得票率熱圖選項與彈窗中的總統得票率／分級；舊網址 fb=heat 回退為 sw26。
+   v74：只做接線——popAll 里名下方接 v74.js 的「↓ 當選議員對照」按鈕；swSection 尾端接 v74.js 的「當選議員票數」卡；#fb 新增 cv26／cvd（依單一當選議員著色，填色與圖例由 v74.js 提供）。 */
 (function () {
   const $ = (id) => document.getElementById(id);
   const ac = { A: "#d62728", B: "#ff7f0e", C: "#1f77b4" };
-  const SW_MODES = { sw26: 1, sw22: 1, swd: 1 };
+  const SW_MODES = { sw26: 1, sw22: 1, swd: 1, cv26: 1, cvd: 1 };
 
   const SWV = {
     ready: false,
@@ -149,7 +150,9 @@
       return s;
     }
     let fill;
-    if (mode === "sw22") fill = binColor(row.s22, SWV.meta.shareRamp.breaks, SWV.meta.shareRamp.colors);
+    /* v74：依單一當選議員（議員資料未到時先用灰色，資料到了 v74.js 會重畫） */
+    if (mode === "cv26" || mode === "cvd") fill = (window.__v74 && window.__v74.fill(f.properties, mode)) || "#9aa0a6";
+    else if (mode === "sw22") fill = binColor(row.s22, SWV.meta.shareRamp.breaks, SWV.meta.shareRamp.colors);
     else if (mode === "swd") fill = deltaColor(row);
     else fill = binColor(row.s26, SWV.meta.shareRamp.breaks, SWV.meta.shareRamp.colors);
     /* v72：淺色模式里界改深石板細線（藍圖感，白線在淺色底圖上看不到）；深色維持白線 */
@@ -189,7 +192,8 @@
       ch.vote +
       '<div class="kp-abc"><span class="swv-nw">2022 得票率 ABC：' + grade(row.a22) + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + grade(row.a26) + "（區內第" + row.k26 + "）</span></div>" +
       ch.turn +
-      '<div class="kp-to">投票率：2022 ' + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow + "</div></div>"
+      '<div class="kp-to">投票率：2022 ' + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow + "</div>" +
+      (window.__v74 ? window.__v74.section(p) : "") + "</div>"
     );
   }
 
@@ -206,7 +210,8 @@
   function popAll(p) {
     const head =
       '<b class="dc-li">' + p.d + "區 " + p.li + "</b>" +
-      '<br><span class="kp-sub">ABC（名單）：' + (p.abc ? grade(p.abc) + "（第" + p.abcrank + "）" : "名單無此里") + "</span>";
+      '<br><span class="kp-sub">ABC（名單）：' + (p.abc ? grade(p.abc) + "（第" + p.abcrank + "）" : "名單無此里") + "</span>" +
+      (window.__v74 && window.__v74.jump ? window.__v74.jump() : ""); /* v74：↓ 當選議員對照 */
     return '<div class="dc">' + head + swSection(p) + "</div>";
   }
 
@@ -297,6 +302,7 @@
     const lg = $("lg");
     const tip = $("abctip");
     if (!lg) return;
+    if (window.__v74 && window.__v74.legend(mode, lg, title, tip)) return; /* v74：cv26／cvd */
     if (mode === "sw22" || mode === "sw26") {
       const yr = mode === "sw22" ? "2022" : "2026";
       if (title) title.textContent = yr + " 得票率（里）";
@@ -381,6 +387,8 @@
         '<option value="sw26">2026 得票率</option>' +
         '<option value="sw22">2022 得票率</option>' +
         '<option value="swd">2022→2026 升降</option>' +
+        '<option value="cv26">當選議員 2026 得票率</option>' +
+        '<option value="cvd">當選議員 2022→2026 升降</option>' +
         '<option value="abc">ABC</option>' +
         '<option value="none">無</option>';
       fb.value = "sw26";
@@ -444,7 +452,7 @@
   function disableNewModes() {
     const fb = $("fb");
     if (!fb) return;
-    ["sw26", "sw22", "swd"].forEach(function (v) {
+    ["sw26", "sw22", "swd", "cv26", "cvd"].forEach(function (v) {
       const o = fb.querySelector('option[value="' + v + '"]');
       if (o) {
         o.disabled = true;
@@ -543,8 +551,8 @@
           return;
         }
         if ($("fb")) $("fb").value = v;
-        restyleFill();
         SWV.fill.addTo(map).bringToBack();
+        restyleFill(); /* v74：先加回地圖再重算色（原本在移除狀態下 restyleFill 會跳過，切換底色要等縮放才變色） */
       } else if (v === "none") {
         /* 只關底色 */
       } else if (origBase) {

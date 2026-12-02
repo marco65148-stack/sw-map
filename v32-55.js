@@ -1,7 +1,8 @@
 /* v32-55：地圖上方一列圖層開關。v64 起只剩「拜票點」（里辦公處、行程 chip 由 v53／v56 之後加入）。無 API key。
    v71：圖示改成 SVG class（ico i-hex），不再寫 emoji；手機不再把 #chips 推到 top:146px，位置改由 v71.css 的頂部指令列負責。 */
 (function(){
-const CH=[['cv','i-hex','拜票點']];
+/* v75：頂部 chip 列拿掉「拜票點」（拜票路口改在面板下方「選前參考」details 裡的 #fcv 開關），頂部只留 v53 的「里辦公處」。setCv／state 保留供相容。 */
+const CH=[];
 function go(){const m=window.__map;if(!m||!window.__poi)return setTimeout(go,200);init(m)}
 function cvBuiltOn(){const f=document.getElementById('fcv');return f?f.checked:false}
 function state(c,m){const P=window.__poi.LY;

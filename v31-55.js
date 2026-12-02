@@ -1,6 +1,7 @@
-/* v31-55：可編輯圖層（拜票點）＋到訪時間；v55 起移除全聯／市場／公園圖層（明洲 2026-11-23）。資料存在本瀏覽器 localStorage（key: swPOI1），可匯出／匯入 JSON。無 API key。 */
+/* v31-55：可編輯圖層（拜票點）＋到訪時間；v55 起移除全聯／市場／公園圖層（2026-11-23）。資料存在本瀏覽器 localStorage（key: swPOI1），可匯出／匯入 JSON。無 API key。 */
 (function(){
 /* v71：圖示改 SVG class（ico i-*，樣式在 v71.css），不再用 emoji；功能與 id 不變 */
+/* v75：編輯器標題與匯出檔名「行程點」改「拜票點」（選後版畫面不再出現「行程」字樣）；功能、id、localStorage key 不變。 */
 const KEY='swPOI1',CATS={cv:'拜票點'},ICON={cv:'<i class="ico i-hex" aria-hidden="true"></i>'},IC=n=>'<i class="ico i-'+n+'" aria-hidden="true"></i>';
 let st=null,DEF={cv:[]},LY={},addCat=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -47,15 +48,18 @@ function startAdd(c){addCat=c;const h=document.getElementById('poiHint');clearTi
  window.__map.getContainer().style.cursor='crosshair';if(innerWidth<=760)document.getElementById('poi').classList.remove('on')}
 function stopAdd(){addCat=null;document.getElementById('poiHint').classList.remove('on');window.__map.getContainer().style.cursor=''}
 function place(ll){const c=addCat;stopAdd();if(!c)return;form(c,{id:c+'u'+Date.now().toString(36),name:'',lat:+ll.lat.toFixed(6),lon:+ll.lng.toFixed(6)},true)}
-function exp(){const b=new Blob([JSON.stringify(st,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='互動地圖-行程點-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exp(){const b=new Blob([JSON.stringify(st,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='互動地圖-拜票點-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function imp(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.items)throw Error('格式不符');if(!confirm('匯入會取代目前本機資料，確定？'))return;for(const c in CATS)if(!Array.isArray(j.items[c]))j.items[c]=st.items[c];st=j;save();draw();toast('已匯入')}catch(e){alert('匯入失敗：'+e.message)}};r.readAsText(file)}
 function reset(){if(!confirm('還原預設會清除你新增的點、填的時間與刪除紀錄（建議先匯出），確定？'))return;localStorage.removeItem(KEY);st=seed();save();draw();toast('已還原預設')}
 function init(m){st=seed();
  LY.cv=L.layerGroup();
  if(st.on.cv!==false)LY.cv.addTo(m);
  m.createPane&&0;
- const t=document.getElementById('tools');t.insertAdjacentHTML('beforeend','<button id="bpoi" class="glass" title="拜票點：開關、到訪時間、新增刪除" aria-label="拜票點編輯器"><i class="ico i-pin" aria-hidden="true"></i></button>');
- document.body.insertAdjacentHTML('beforeend',`<div id="poi" class="glass"><h3>${IC('pin')} 行程點 <span><small id="poiN"></small> <button type="button" id="poiX" aria-label="關閉">${IC('x')}</button></span></h3>
+ /* v75：#bpoi 移出右側工具列，改成面板「選前參考：拜票路口」details 裡的文字按鈕（id、點擊行為不變；找不到 details 時退回工具列） */
+ const cvD=document.querySelector('#panel details.v75-cv');
+ if(cvD)(cvD.querySelector('.v75-cvlg')||cvD.querySelector('summary')).insertAdjacentHTML('afterend','<button type="button" id="bpoi" class="v75-bpoi" title="拜票點：開關、到訪時間、新增刪除"><i class="ico i-pin" aria-hidden="true"></i><span>開啟拜票點編輯器</span></button>');
+ else document.getElementById('tools').insertAdjacentHTML('beforeend','<button id="bpoi" class="glass" title="拜票點：開關、到訪時間、新增刪除" aria-label="拜票點編輯器"><i class="ico i-pin" aria-hidden="true"></i></button>');
+ document.body.insertAdjacentHTML('beforeend',`<div id="poi" class="glass"><h3>${IC('pin')} 拜票點 <span><small id="poiN"></small> <button type="button" id="poiX" aria-label="關閉">${IC('x')}</button></span></h3>
  <div class="row">${Object.keys(CATS).map(c=>`<label><input type="checkbox" id="poiOn-${c}">${ICON[c]}${CATS[c]}</label>`).join('')}</div>
   <div class="row"><button type="button" data-add="cv">＋拜票點</button></div>
  <div class="row"><label>清單 <select id="poiCat"><option value="timed">有到訪時間（依時間）</option><option value="cv">拜票點</option></select></label></div>

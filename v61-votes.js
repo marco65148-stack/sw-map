@@ -7,11 +7,18 @@
    v73：彈窗改用 v73.js 的 2022 → 2026 SVG 曲線圖（得票數｜得票率、投票率），拿掉雙環儀表、啞鈴趨勢與細長條；lookup、公式、色階 breaks 不變。
    投票率只在彈窗。地圖不放全選區排名與「當選」。
    v64：拿掉 2024 總統得票率熱圖選項與彈窗中的總統得票率／分級；舊網址 fb=heat 回退為 sw26。
-   v74：只做接線——popAll 里名下方接 v74.js 的「↓ 當選議員對照」按鈕；swSection 尾端接 v74.js 的「當選議員票數」卡；#fb 新增 cv26／cvd（依單一當選議員著色，填色與圖例由 v74.js 提供）。 */
+   v74：只做接線——popAll 里名下方接 v74.js 的「↓ 當選議員對照」按鈕；swSection 尾端接 v74.js 的「當選議員票數」卡；#fb 新增 cv26／cvd（依單一當選議員著色，填色與圖例由 v74.js 提供）。
+   v75：只做接線——popAll 里名標題下方接 v75.js 的「里長聯絡卡」（window.__v75.chiefCard）。
+   v75 第 2 步：只做接線——網址帶 staff=1（內部視角）時 #fb 多 rk1／rkme 兩個選項（填色、圖例、彈窗「本里名次（內部）」卡由 v75.js 提供）；
+   沒有 staff=1 時這兩個選項根本不寫進 DOM，網址 fb=rk1／rkme 也會回退為 sw26。 */
 (function () {
   const $ = (id) => document.getElementById(id);
   const ac = { A: "#d62728", B: "#ff7f0e", C: "#1f77b4" };
   const SW_MODES = { sw26: 1, sw22: 1, swd: 1, cv26: 1, cvd: 1 };
+  /* v75：內部視角只看網址參數（不讀寫 localStorage）；這裡自己判斷，不依賴 v75.js 的載入時機 */
+  const STAFF = (function () { try { return new URLSearchParams(location.search).get("staff") === "1"; } catch (e) { return false; } })();
+  if (STAFF) { SW_MODES.rk1 = 1; SW_MODES.rkme = 1; }
+  const isStaffMode = (m) => STAFF && (m === "rk1" || m === "rkme");
 
   const SWV = {
     ready: false,
@@ -152,6 +159,7 @@
     let fill;
     /* v74：依單一當選議員（議員資料未到時先用灰色，資料到了 v74.js 會重畫） */
     if (mode === "cv26" || mode === "cvd") fill = (window.__v74 && window.__v74.fill(f.properties, mode)) || "#9aa0a6";
+    else if (isStaffMode(mode)) fill = (window.__v75 && window.__v75.staffFill && window.__v75.staffFill(f.properties, mode)) || "#9aa0a6"; /* v75：內部視角 */
     else if (mode === "sw22") fill = binColor(row.s22, SWV.meta.shareRamp.breaks, SWV.meta.shareRamp.colors);
     else if (mode === "swd") fill = deltaColor(row);
     else fill = binColor(row.s26, SWV.meta.shareRamp.breaks, SWV.meta.shareRamp.colors);
@@ -193,6 +201,7 @@
       '<div class="kp-abc"><span class="swv-nw">2022 得票率 ABC：' + grade(row.a22) + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + grade(row.a26) + "（區內第" + row.k26 + "）</span></div>" +
       ch.turn +
       '<div class="kp-to">投票率：2022 ' + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow + "</div>" +
+      (STAFF && window.__v75 && window.__v75.rankCard ? window.__v75.rankCard(p) : "") + /* v75：內部視角「本里名次（內部）」卡，放在 v74 議員卡之前；公開版不呼叫 */
       (window.__v74 ? window.__v74.section(p) : "") + "</div>"
     );
   }
@@ -208,9 +217,11 @@
   }
 
   function popAll(p) {
+    /* v75：里名標題下方接 v75.js 的「里長聯絡卡」（HTML 字串；卡本身是 block，有卡就不再補 <br>） */
+    const chief = window.__v75 && window.__v75.chiefCard ? window.__v75.chiefCard(p.d, p.li) : "";
     const head =
-      '<b class="dc-li">' + p.d + "區 " + p.li + "</b>" +
-      '<br><span class="kp-sub">ABC（名單）：' + (p.abc ? grade(p.abc) + "（第" + p.abcrank + "）" : "名單無此里") + "</span>" +
+      '<b class="dc-li">' + p.d + "區 " + p.li + "</b>" + (chief || "<br>") +
+      '<span class="kp-sub">ABC（名單）：' + (p.abc ? grade(p.abc) + "（第" + p.abcrank + "）" : "名單無此里") + "</span>" +
       (window.__v74 && window.__v74.jump ? window.__v74.jump() : ""); /* v74：↓ 當選議員對照 */
     return '<div class="dc">' + head + swSection(p) + "</div>";
   }
@@ -303,6 +314,7 @@
     const tip = $("abctip");
     if (!lg) return;
     if (window.__v74 && window.__v74.legend(mode, lg, title, tip)) return; /* v74：cv26／cvd */
+    if (isStaffMode(mode) && window.__v75 && window.__v75.staffLegend && window.__v75.staffLegend(mode, lg, title, tip)) return; /* v75：rk1／rkme（內部視角） */
     if (mode === "sw22" || mode === "sw26") {
       const yr = mode === "sw22" ? "2022" : "2026";
       if (title) title.textContent = yr + " 得票率（里）";
@@ -389,6 +401,8 @@
         '<option value="swd">2022→2026 升降</option>' +
         '<option value="cv26">當選議員 2026 得票率</option>' +
         '<option value="cvd">當選議員 2022→2026 升降</option>' +
+        /* v75：內部視角（staff=1）才有的兩個選項；公開版不產生 */
+        (STAFF ? '<option value="rk1">本里第一名（議員）</option><option value="rkme">陳聖文本里名次</option>' : "") +
         '<option value="abc">ABC</option>' +
         '<option value="none">無</option>';
       fb.value = "sw26";
@@ -452,7 +466,7 @@
   function disableNewModes() {
     const fb = $("fb");
     if (!fb) return;
-    ["sw26", "sw22", "swd", "cv26", "cvd"].forEach(function (v) {
+    ["sw26", "sw22", "swd", "cv26", "cvd", "rk1", "rkme"].forEach(function (v) { /* v75：rk1／rkme 只在 staff=1 時存在，不存在就略過 */
       const o = fb.querySelector('option[value="' + v + '"]');
       if (o) {
         o.disabled = true;
@@ -588,6 +602,8 @@
       if (!pop) return;
       pop.options.autoPanPaddingTopLeft = [40, 140];
       pop.options.autoPanPaddingBottomRight = [innerWidth > 700 ? 320 : 24, 80];
+      /* v75：手機改由 v75.js 把點的里移到底部卡上方，這裡不再 autoPan（原本會把里推到底部卡後面） */
+      if (innerWidth <= 700) return;
       if (typeof pop._adjustPan === "function") pop._adjustPan();
     });
 

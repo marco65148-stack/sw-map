@@ -230,8 +230,8 @@
   /* ---------- 啟動 ---------- */
   function init() {
     var map = window.map;
-    hudInit();
-    teleInit();
+    /* v75：選後版瘦身——不再建遙測膠囊 #v72tm（含 LIVE），也不再補 #hudf 掃描線與刻度（#hudf 已從 index.html 移除）。
+       tele() 在 T.m 不存在時直接 return，所以其他呼叫點不必改。 */
     themeWatch();
     selInit(map);
     map.on('zoomend moveend resize viewreset', schedule);
@@ -258,7 +258,7 @@
     g.on('mouseover mouseout', function () { setTimeout(schedule, 0); });
   }
   function go() {
-    if (!window.map || !window.lbl || !window.V || !window.vote || !$('hudf')) return setTimeout(go, 200);
+    if (!window.map || !window.lbl || !window.V || !window.vote) return setTimeout(go, 200); /* v75：不再等 #hudf（已移除），否則里名疏密等功能永遠不會啟動 */
     init();
   }
   go();

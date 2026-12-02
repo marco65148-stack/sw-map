@@ -1,8 +1,10 @@
 /* v68／v69：掛在既有 2D Leaflet 主地圖上，不換引擎、不連外部 AI、不需要 API key。
    1) 操作提示：手機也顯示一行；淡出後留一顆小「提示」圓鈕（v71 起是 SVG 圖示）可再叫出來（都是 overlay，不推擠版面）。
-   2) 用一句話問地圖：window.__ask(q)，由 index.html 的搜尋框呼叫；純本機規則比對（today.json、sw-votes.json、data.json 的里界與拜票點）。
+   2) 用一句話問地圖：window.__ask(q)，由 index.html 的搜尋框呼叫；純本機規則比對（sw-votes.json、data.json 的里界與拜票點）。
+      v75：已移除行程問句（不再讀行程資料檔）。
    3) v69：資料卡進場與數字翻動（彈窗、手機底部卡、問句結果卡），只跑一次；prefers-reduced-motion 時不跑。
    4) v70：座標／縮放 HUD（#hudc）即時更新；仍是純 2D Leaflet。
+      v75：index.html 已移除 #hud／#hudc，hudPlace／hudInit 本來就是「元素不存在就略過」，不會報錯、也不掛計時器。
    v69 已完整拿掉 v68 的可切換 3D 模式（不再有 3D 按鈕、不載入任何 3D 函式庫、不連外部 3D 底圖）。
    得票率一律最多兩位小數。畫面文字不放候選人姓名。 */
 (function () {
@@ -151,49 +153,8 @@
     }));
   }
 
-  function evDist(e, dist) {
-    if (e.ll) { var x = liAt(e.ll); if (x) return x.d; }
-    var t = [e.title, e.place, e.address].filter(Boolean).join(' ');
-    if (/大安區/.test(t)) return '大安';
-    if (/文山區/.test(t)) return '文山';
-    if (/(中正|松山|信義|中山|萬華|大同|內湖|南港|士林|北投)區/.test(t)) return '其他';
-    var ix = liIndex() || [];
-    for (var i = 0; i < ix.length; i++) if (t.indexOf(ix[i].li) >= 0) return ix[i].d;
-    if (e.ll) return '其他';
-    return '';
-  }
-  function askEv(q, dist) {
-    var TD = window.__td;
-    if (!TD) return [info('行程功能還沒準備好，請稍候再問')];
-    if (!TD.tried()) return [info('行程資料載入中，請稍候再問一次')];
-    var J = TD.json();
-    if (!J) return [info('讀不到 today.json（可能離線），暫時無法回答行程問題')];
-    var upd = J.updated ? String(J.updated).replace('T', ' ').replace(/(:\d{2})(:\d{2})?([+-]\d{2}:?\d{2}|Z)?$/, '$1') : '未註明';
-    var wantT = /今天|今日/.test(q), wantM = /明天|明日/.test(q);
-    if (!wantT && !wantM) wantT = wantM = true;
-    var DAYS = TD.days(), out = [];
-    [['today', wantT, '今天', TD.tpDate()], ['tomorrow', wantM, '明天', TD.tomorrow()]].forEach(function (k) {
-      if (!k[1]) return;
-      var D = DAYS.find(function (d) { return d.kind === k[0]; });
-      if (!D) { out.push(info(k[2] + '（' + md(k[3]) + '）還沒有行程資料', 'today.json 更新於 ' + upd)); return; }
-      var E = D.E, skip = 0;
-      if (dist) E = E.filter(function (e) { var d = evDist(e, dist); if (!d) skip++; return d === dist; });
-      var nm = E.filter(function (e) { return e.ll; }).length;
-      out.push(info(k[2] + '（' + md(D.date) + '）' + (dist ? dist + '區' : '') + '行程 ' + E.length + ' 筆' + (E.length ? '，地圖上有點 ' + nm + ' 筆' : ''),
-        (dist ? '全部 ' + D.E.length + ' 筆' + (skip ? '，其中 ' + skip + ' 筆沒座標也沒寫區／里，無法判斷' : '') + '・' : '') + '資料更新 ' + upd));
-      E.forEach(function (e) {
-        var n = (k[0] === 'today' ? '今 ' : '明 ') + (e.s || '時間未寫') + (e.e ? '–' + e.e : '') + ' ' + (e.title || '（未命名行程）');
-        if (e.ll && e.n) {
-          var key = D.date + ':' + e.n;
-          out.push({ t: '行程', n: n, s: [e.place, e.address].filter(Boolean)[0] || '在地圖上看', keep: true, cls: 'ask', fn: function () { TD.focus(key); } });
-        } else {
-          var h = info(n, '地點未定，地圖上沒有點'); h.t = '行程'; h.cls = 'ask info na';
-          out.push(h);
-        }
-      });
-    });
-    return out;
-  }
+  /* v75：選後版已拿掉行程圖層（不再載入 v56.js、不再讀行程資料檔），行程問句 askEv／evDist 一併移除。
+     「XX里里長／里長電話／里辦」與「哪些里掉票」等選後問句由 v75.js 包在 window.__ask 外層處理。 */
 
   function ask(q0) {
     var q = String(q0 || '').replace(/台/g, '臺').replace(/[\s?？。！!，,、：:「」]/g, '');
@@ -202,15 +163,14 @@
     var lis = findLi(q, dist);
     var wantCv = /拜票|路口/.test(q);
     var wantVote = !wantCv && /得票|票數|票率|幾票|多少票|最高|最低|最多|最少|最好|最差|排名|排行|前\d|前[一二兩三四五六七八九十]/.test(q);
-    var wantEv = !wantCv && !wantVote && /活動|行程|去哪|跑哪|在哪|有什麼|有哪些|今天|今日|明天|明日/.test(q);
     var r = null;
     if (wantCv) r = askCv(q, dist, lis);
     else if (wantVote) r = askVote(q, dist, lis);
-    else if (wantEv) r = askEv(q, dist);
     return r && r.length ? r : null;
   }
   window.__ask = ask;
-  window.__askTest = { findLi: findLi, liAt: liAt, evDist: evDist, topN: topN, pct: pct };
+  /* v75：多匯出 liHit／info／row（v75.js 的里長、掉票問句沿用同一套結果列與「飛到該里開彈窗」） */
+  window.__askTest = { findLi: findLi, liAt: liAt, topN: topN, pct: pct, liHit: liHit, info: info, row: row, liIndex: liIndex, fmtN: fmtN };
 
   /* ---------- 3) v69：資料卡進場與數字翻動（只跑一次、只用 transform／opacity，不改版面寬高） ---------- */
   var RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };

@@ -194,6 +194,7 @@
   function panelInit() {
     seg($('fd'));
     dd($('fb'));
+    if ($('fbase')) dd($('fbase')); /* v75：面板「淺色底圖」下拉（取代左上 Leaflet 圖層控制）也用同一套自訂下拉 */
     if ($('fab')) dd($('fab'));
     else setTimeout(panelInit, 300);
   }

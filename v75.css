@@ -1,0 +1,203 @@
+/* v75：選後版第 1 步（行為在 v75.js；在 v74.css 之後載入）。
+   - 介面瘦身：#hud／#hudf／#hudc 已從 index.html 移除、v72 遙測膠囊不再建立；這裡只做位置讓位與保險用的隱藏。
+   - 面板「淺色底圖」下拉（深色模式隱藏，改顯示一行說明）、「選前參考：拜票路口」details。
+   - 點里彈窗的里長聯絡卡（.v75-chief）：深色／淺色各一套；手機底部卡 ≤700px。
+   不改任何得票色階、圖例、議員卡。 */
+
+/* ================= 1) 瘦身：保險隱藏＋讓位 ================= */
+#hud,#hudf,#hudc,#v72tm{display:none!important}
+/* 電腦：原本為了避開左下座標列（#hudc）而上移的提示鈕／里 hover 小卡，回到原位 */
+@media (min-width:701px){body #tipq{bottom:22px}body #hov{bottom:28px}}
+/* 手機：頂部從「搜尋 → chip → #hud」三層變兩層，右側工具列往上補位；chip 列只剩「里辦公處」，改成依內容寬度的膠囊 */
+@media (max-width:700px){
+ #tools,#panel.collapsed~#tools{top:112px}
+ .leaflet-top.leaflet-left{top:112px}
+ #chips{right:auto!important;width:auto;max-width:calc(100% - 20px)}
+}
+
+/* ================= 2) 面板：淺色底圖、選前參考 ================= */
+/* 不用 .note class：v61-votes.js 會把說明文字附加到面板第一個 .note */
+#v75-base .v75-dk{display:none;margin:0 0 4px;font-size:11.5px;line-height:1.5;color:var(--mu)}
+body:not(.light) #fbase-wrap{display:none!important}
+body:not(.light) #v75-base .v75-dk{display:block}
+#v75-base #fbase-wrap{margin-bottom:4px}
+
+.v75-cv summary{color:var(--mu)}
+.v75-cv[open]{padding-bottom:6px}
+.v75-cv>label.v71-tg{margin-top:4px}
+.v75-cv .v75-cvlg{margin:0 0 8px;font-size:11.5px;color:var(--mu)}
+.v75-cv .v75-cvlg span{display:inline-flex;align-items:center;gap:4px}
+
+/* ================= 3) 里長聯絡卡（彈窗與手機底部卡共用） ================= */
+.v75-chief{position:relative;margin:8px 0 8px;padding:10px 12px 8px;border-radius:12px;font:13px/1.5 var(--sans,"Noto Sans TC",system-ui,sans-serif);
+ border:1px solid var(--k-line2,rgba(148,163,184,.26));background:rgba(148,163,184,.07);color:var(--tx)}
+.v75-ch-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.v75-ch-h .ico{width:15px;height:15px;vertical-align:0;color:var(--ac)}
+.v75-ch-k{font-size:11.5px;color:var(--mu);letter-spacing:.5px}
+.v75-ch-n{font-size:15px;font-weight:700;letter-spacing:.5px;color:var(--tx)}
+.v75-new{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.5;letter-spacing:.5px;
+ color:#67e8f9;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45)}
+.v75-ch-a{margin-top:3px;font-size:12.5px;color:var(--mu);word-break:break-all}
+.v75-ch-memo{margin-top:3px;font-size:11.5px;color:var(--mu);opacity:.9}
+.v75-ch-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.v75-chief a.v75-tel,.v75-chief a.v75-nav{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;box-sizing:border-box;border-radius:10px;
+ font-weight:700;font-size:13px;text-decoration:none!important;font-variant-numeric:tabular-nums;transition:filter .15s,background-color .15s}
+.v75-chief a .ico{width:15px;height:15px;vertical-align:0}
+.v75-chief a.v75-tel{background:#2563eb;color:#fff!important;border:1px solid #2563eb}
+.v75-chief a.v75-nav{background:transparent;color:var(--tx)!important;border:1px solid var(--k-line2,rgba(148,163,184,.4))}
+.v75-chief a.v75-tel:hover{filter:brightness(1.1)}
+.v75-chief a.v75-nav:hover{background:rgba(148,163,184,.12)}
+.v75-chief a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.v75-ch-na{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--mu);font-size:12.5px}
+.v75-ch-na .ico{width:14px;height:14px;vertical-align:0}
+.v75-ch-src{margin-top:8px;padding-top:6px;border-top:1px solid var(--k-line,rgba(148,163,184,.14));font-size:10.5px;line-height:1.5;color:var(--mu)}
+/* 深色 */
+body:not(.light) .v75-chief{background:rgba(15,23,42,.45);border-color:rgba(103,232,249,.22)}
+body:not(.light) .v75-chief a.v75-tel{background:rgba(37,99,235,.92);border-color:rgba(96,165,250,.7)}
+/* 淺色 */
+body.light .v75-chief{background:#f8fafc;border-color:rgba(15,23,42,.12)}
+body.light .v75-ch-h .ico{color:#2563eb}
+body.light .v75-new{color:#0e7490;background:#ecfeff;border-color:#a5f3fc}
+body.light .v75-chief a.v75-nav{background:#fff;color:#1f2937!important;border-color:#d1d5db}
+body.light .v75-chief a.v75-nav:hover{background:#f3f4f6}
+
+/* 手機底部卡：按鈕至少 44px；✕（#sx）一定在最上層（v74.css 已改 sticky＋z-index:20，#sbody 為 z-index:1 的堆疊層，卡片無法蓋過它） */
+@media (max-width:700px){
+ .v75-chief a.v75-tel,.v75-chief a.v75-nav,.v75-ch-na{min-height:44px}
+ .v75-chief a.v75-tel,.v75-chief a.v75-nav{font-size:14px;padding:0 14px}
+ #sheet .xb{z-index:30!important}
+ #sheet #sbody .v75-chief{z-index:auto}
+}
+@media (prefers-reduced-motion:reduce){.v75-chief a{transition:none}}
+
+/* =====================================================================
+   第 2 步：經營焦點、本選區得票總覽、內部視角、拜票點編輯器文字鈕
+   升紅 var(--k-up)、降綠 var(--k-dn)；深色／淺色各一套；手機 ≤700px
+   ===================================================================== */
+/* 面板頂部順序：標題 →（內部視角列）→ 總覽 → 經營焦點 → 篩選。原「篩選」段有 inline border:none，這裡補回分隔線 */
+#panel #v75-ov{border-top:0!important;margin-top:12px;padding-top:0}
+#panel #v75-fo+.sec[style]{border-top:1px solid var(--k-line,rgba(148,163,184,.14))!important;padding-top:14px!important}
+.v75-oh{display:flex;align-items:baseline;gap:8px;font:600 13px/1.3 var(--sans);color:var(--tx);margin-bottom:8px}
+.v75-oh small{font:400 11px/1 var(--sans);color:var(--mu)}
+.v75-omsg{font-size:12px;color:var(--mu)}
+.v75-ob{padding:7px 9px 6px;margin-bottom:6px;border-radius:10px;border:1px solid var(--k-line2,rgba(148,163,184,.26));background:rgba(148,163,184,.06)}
+.v75-ob.all{border-color:color-mix(in srgb,var(--ac) 40%,transparent)}
+.v75-ot{display:flex;align-items:baseline;gap:6px;margin-bottom:2px}
+.v75-ot b{font-size:12.5px;color:var(--tx)}
+.v75-ot small{font-size:10.5px;color:var(--mu)}
+.v75-or{display:grid;grid-template-columns:52px 1fr auto;align-items:baseline;gap:6px;font-size:11.5px;line-height:1.55;font-variant-numeric:tabular-nums;color:var(--tx)}
+.v75-or .k{color:var(--mu);font-size:11px}
+.v75-or .v b{font-weight:700}
+.v75-or .v{white-space:nowrap}
+.v75-or .d{font-size:11px;font-weight:600;white-space:nowrap}
+.v75-or .up,.v75-or .d.up{color:var(--k-up)}
+.v75-or .dn,.v75-or .d.dn{color:var(--k-dn)}
+.v75-or .d.fl{color:var(--mu)}
+.v75-or:nth-child(4) .v{grid-column:2/4;white-space:normal}
+.v75-oact{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin:8px 0 6px}
+body #panel .v75-oact button,body #v75-ovc .v75-oact button,
+body #panel .v75-fseg button{min-height:32px!important;padding:0 8px!important;font:600 12px/1.2 var(--sans)!important;border-radius:8px!important;
+ background:transparent!important;color:var(--tx)!important;border:1px solid var(--k-line2,rgba(148,163,184,.3))!important;box-shadow:none!important;cursor:pointer;white-space:nowrap}
+body #panel .v75-oact button:hover,body #v75-ovc .v75-oact button:hover,body #panel .v75-fseg button:hover{background:rgba(148,163,184,.12)!important}
+body #panel .v75-oact button.on,body #v75-ovc .v75-oact button.on,body #panel .v75-fseg button.on{border-color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 14%,transparent)!important}
+body #panel .v75-fseg button.on.m-drop,body #panel .v75-fseg button.on.m-down,body #panel .v75-oact button.on[data-v75-ov="f:down"],body #v75-ovc .v75-oact button.on[data-v75-ov="f:down"]{border-color:var(--k-dn)!important;background:color-mix(in srgb,var(--k-dn) 14%,transparent)!important}
+body #panel .v75-fseg button.on.m-surge{border-color:var(--k-up)!important;background:color-mix(in srgb,var(--k-up) 14%,transparent)!important}
+body #panel .v75-fseg button:disabled{opacity:.5;cursor:default}
+body #panel .v75-oact button:focus-visible,body #v75-ovc .v75-oact button:focus-visible,body #panel .v75-fseg button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.v75-onote{font-size:10.5px;line-height:1.5;color:var(--mu)}
+
+/* 經營焦點 */
+.v75-fseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.v75-frule{margin:8px 0 4px;font-size:11px;line-height:1.5;color:var(--mu)}
+.v75-flist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.v75-flist li{display:grid;grid-template-columns:20px 1fr auto;grid-template-areas:"n nm dl" "n sv dv";column-gap:6px;row-gap:0;align-items:baseline;
+ padding:6px 6px;border-radius:8px;cursor:pointer;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;color:var(--tx);border-left:3px solid transparent}
+.v75-flist.m-surge li{border-left-color:color-mix(in srgb,var(--k-up) 55%,transparent)}
+.v75-flist.m-drop li,.v75-flist.m-down li{border-left-color:color-mix(in srgb,var(--k-dn) 55%,transparent)}
+.v75-flist li:hover{background:rgba(148,163,184,.12)}
+.v75-flist li:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.v75-flist .n{grid-area:n;font:600 11px/1 var(--mono,monospace);color:var(--mu);text-align:right}
+.v75-flist .nm{grid-area:nm;font-weight:700}
+.v75-flist .nm small{margin-left:4px;font-weight:400;font-size:10.5px;color:var(--mu)}
+.v75-flist .dl{grid-area:dl;font-weight:700;text-align:right;white-space:nowrap}
+.v75-flist .dl small{font-weight:400;font-size:10px}
+.v75-flist .sv{grid-area:sv;font-size:11px;color:var(--mu);white-space:nowrap}
+.v75-flist .dv{grid-area:dv;font-size:11px;text-align:right;white-space:nowrap}
+.v75-flist .up{color:var(--k-up)}.v75-flist .dn{color:var(--k-dn)}.v75-flist .fl{color:var(--mu)}
+
+/* 手機總覽膠囊（搜尋框下方、與「里辦公處」chip 同一列靠右；預設收合） */
+#v75-ovm{display:none}
+@media (max-width:700px){
+ #panel #v75-ov{display:none}
+ #v75-ovm{display:block;position:absolute;top:60px;right:10px;z-index:1000;max-width:calc(100% - 20px)}
+ #v75-ovb{display:flex;align-items:center;gap:6px;margin-left:auto;height:46px;padding:0 12px;border-radius:12px;font:600 13px/1 var(--sans);color:var(--tx);cursor:pointer}
+ #v75-ovb .ico{width:16px;height:16px;vertical-align:0}
+ #v75-ovb small{font:600 12px/1 var(--sans);color:var(--ac);font-variant-numeric:tabular-nums}
+ #v75-ovb .i-chev{transition:transform .2s;color:var(--mu)}
+ #v75-ovm.open #v75-ovb .i-chev{transform:rotate(180deg)}
+ #v75-ovb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+ /* 展開卡：不蓋到右側工具列（top 112、right 10、寬 44）；底部卡 #sheet（z 1100）一定在它上面，打開底部卡時 v75.js 也會收起 */
+ #v75-ovc{position:fixed;top:112px;left:10px;right:62px;max-height:calc(100% - 180px);overflow:auto;padding:12px;border-radius:14px;font-size:13px;box-sizing:border-box;z-index:1000}
+ #v75-ovc[hidden]{display:none}
+ body #v75-ovc .v75-oact button{min-height:44px!important;font-size:13px!important}
+ .v75-oact{grid-template-columns:repeat(2,1fr)}
+ .v75-flist li{padding:9px 6px;min-height:44px;box-sizing:border-box}
+ body #panel .v75-fseg button{min-height:44px!important}
+ #chips{max-width:calc(100% - 140px)!important}
+}
+body:not(.light) #v75-ovc{background:var(--gl2,rgba(14,24,44,.94))}
+body.light #v75-ovc{background:#fff}
+body.light #v75-ovb{background:#fff}
+
+/* 淺色微調 */
+body.light .v75-ob{background:#f8fafc;border-color:rgba(15,23,42,.1)}
+body.light .v75-ob.all{border-color:rgba(3,105,161,.3)}
+body.light #panel .v75-oact button,body.light #v75-ovc .v75-oact button,body.light #panel .v75-fseg button{background:#fff!important;border-color:#d1d5db!important;color:#1f2937!important}
+body.light #panel .v75-oact button.on,body.light #v75-ovc .v75-oact button.on,body.light #panel .v75-fseg button.on{background:#e0f2fe!important;border-color:#0369a1!important}
+body.light #panel .v75-fseg button.on.m-drop,body.light #panel .v75-fseg button.on.m-down,body.light #panel .v75-oact button.on[data-v75-ov="f:down"],body.light #v75-ovc .v75-oact button.on[data-v75-ov="f:down"]{background:#ecfdf3!important;border-color:var(--k-dn)!important}
+body.light #panel .v75-fseg button.on.m-surge{background:#fef2f2!important;border-color:var(--k-up)!important}
+body.light .v75-flist li:hover{background:#f1f5f9}
+
+/* G：拜票點編輯器文字鈕（原右側工具列 #bpoi） */
+body #panel .v75-cv #bpoi{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;min-height:32px!important;padding:0 10px!important;font:600 12px/1 var(--sans)!important;
+ background:transparent!important;color:var(--ac)!important;border:1px dashed var(--k-line2,rgba(148,163,184,.4))!important;border-radius:8px!important;box-shadow:none!important}
+body #panel .v75-cv #bpoi .ico{width:15px;height:15px;vertical-align:0}
+body #panel .v75-cv #bpoi:hover{background:rgba(148,163,184,.12)!important}
+body.light #panel .v75-cv #bpoi{background:#fff!important;color:#0369a1!important;border-color:#cbd5e1!important}
+@media (max-width:700px){body #panel .v75-cv #bpoi{min-height:44px!important}}
+
+/* ================= 內部視角（只有 staff=1 時才會產生這些元素） ================= */
+.v75-sb{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font:700 11px/1.4 var(--sans);letter-spacing:.5px;
+ color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.5);white-space:nowrap}
+.v75-sb .ico{width:12px;height:12px;vertical-align:0}
+body.light .v75-sb{color:#92400e;background:#fffbeb;border-color:#f59e0b}
+#v75-sbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+body #panel #v75-cpi{min-height:28px!important;padding:0 8px!important;font:600 11.5px/1 var(--sans)!important;border-radius:8px!important;background:transparent!important;
+ color:var(--tx)!important;border:1px solid rgba(251,191,36,.5)!important;box-shadow:none!important}
+body.light #panel #v75-cpi{background:#fff!important;border-color:#f59e0b!important;color:#92400e!important}
+@media (max-width:700px){body #panel #v75-cpi{min-height:44px!important}}
+#gs .v75-sb.sm{margin-left:8px;padding:0 6px;font-size:10.5px}
+#v75-sfx{display:none;position:absolute;top:20px;right:122px;z-index:1000;pointer-events:none}
+@media (min-width:701px){#panel.collapsed~#v75-sfx{display:inline-flex}}
+/* 內部底色圖例 */
+.v75-sw{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:middle;border:1px solid #0002;border-radius:2px}
+.v75-slg{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.v75-slg span{display:flex;align-items:center;gap:4px}
+.v75-slg small{color:var(--mu);font-size:10.5px}
+.v75-slg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.v75-slg0{margin-top:4px;font-size:11px;color:var(--mu)}
+.v75-slgn{margin-top:4px;font-size:11px;opacity:.8;line-height:1.5}
+/* 點里彈窗「本里名次（內部）」卡 */
+.v75-rk{margin:10px 0 4px;padding:9px 11px 8px;border-radius:12px;border:1px dashed rgba(251,191,36,.55);background:rgba(251,191,36,.06);font-size:12.5px;line-height:1.5;color:var(--tx)}
+body.light .v75-rk{border-color:#f59e0b;background:#fffbeb}
+.v75-rk-h{display:flex;align-items:center;gap:6px;font-weight:700;margin-bottom:4px}
+.v75-rk-r{display:grid;grid-template-columns:86px 1fr;gap:6px;align-items:baseline;font-variant-numeric:tabular-nums}
+.v75-rk-r .k{color:var(--mu);font-size:11.5px}
+.v75-rk-r .v b{font-weight:700}
+.v75-rk-r .v small{margin:0 6px 0 2px;color:var(--mu);font-size:11px}
+.v75-rk-r .v .v74-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.v75-rk-n{font-size:11.5px;color:var(--mu)}
+.v75-rk .up{color:var(--k-up);font-weight:700}.v75-rk .dn{color:var(--k-dn);font-weight:700}.v75-rk .fl{color:var(--mu)}
+.v75-rk-note{margin-top:6px;padding-top:5px;border-top:1px solid var(--k-line,rgba(148,163,184,.14));font-size:10.5px;color:var(--mu)}
+.v75-rk-msg{font-size:12px;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){#v75-ovb .i-chev{transition:none}}

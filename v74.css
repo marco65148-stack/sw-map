@@ -1,6 +1,6 @@
 /* v74：點里彈窗「當選議員票數（2022 → 2026）」卡（v74.js 產生）＋議員下拉 #fcl。在 v73.css 之後載入。
    曲線圖沿用 v73 的 .v73-c／.v73-svg 樣式（描線、面積、節點、基準線、深淺色、減少動態），這裡只補 v74 專屬部分。
-   升紅 --k-up、降綠 --k-dn；新進用中性紫（--v74-nw）。本席列／chip／線用高亮框（--v74-me）。 */
+   升紅 --k-up、降綠 --k-dn；新進用中性紫（--v74-nw）。self 列／chip／線用高亮框（--v74-me）。 */
 :root{--v74-nw:#b4a2ff;--v74-me:#fbbf24;--v74-me-bg:rgba(251,191,36,.10)}
 body.light{--v74-nw:#6d28d9;--v74-me:#b45309;--v74-me-bg:rgba(245,158,11,.10)}
 
@@ -88,7 +88,7 @@ body.light .v74-ch.on{color:#fff}
 .v74-slope g.v74-me .sv{stroke-width:2.6;opacity:.85}
 .v74-slope g.v74-me circle.e1{stroke:var(--v74-me);stroke-width:1.2}
 /* 標籤：右側「姓名 百分比」已在 v74.js 做避讓（最小間距≈字高，偏移時畫細引導線 .ld）；
-   平常淡顯、選中／本席全顯；放不下時多出來的標 .x，只在 hover／選中顯示。左側 2022 百分比只在 hover／選中顯示。 */
+   平常淡顯、選中／self 全顯；放不下時多出來的標 .x，只在 hover／選中顯示。左側 2022 百分比只在 hover／選中顯示。 */
 .v74-slope .nl{font:500 8px var(--sans);fill:var(--tx)!important;opacity:.72;pointer-events:none;paint-order:stroke;stroke:rgba(10,15,26,.85);stroke-width:2.4px;stroke-linejoin:round;transition:opacity .15s}
 .v74-slope .nl.l{text-anchor:end;font-family:var(--mono);opacity:0}
 .v74-slope .ld{fill:none;stroke:var(--mu);stroke-width:.6;opacity:.6;pointer-events:none}
@@ -141,7 +141,7 @@ body.light .v74-jump{color:#1d4ed8;background:rgba(37,99,235,.07);border-color:r
 #fcl-wrap select{width:100%;min-height:36px;font-size:13px}
 .v74-lgn{font-size:11.5px;line-height:1.45;color:var(--tx);margin:0 0 6px}
 .v74-lgn.nw b{color:var(--v74-nw)}
-/* 「依單一當選議員」著色時，v72 遙測膠囊的票數／得票率是本席資料，避免誤讀先藏起來（模式與範圍仍顯示） */
+/* 「依單一當選議員」著色時，v72 遙測膠囊的票數／得票率是 self 資料，避免誤讀先藏起來（模式與範圍仍顯示） */
 body.v74-cv #v72tm .cl:not(.md):not(.sc){display:none!important}
 
 /* ---------- 手機底部卡（#sbody 複製彈窗 HTML） ---------- */

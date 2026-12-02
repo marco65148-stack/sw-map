@@ -410,11 +410,17 @@
     });
     return (AG = G);
   }
-  function ovBlock(g, name) {
-    var a = agg()[g];
-    if (!a) return '';
+  /* v76：總覽數字抽成 ovNums（ovBlock 與 v76 列印簡報共用同一份計算） */
+  function ovNums(g) {
+    var A = agg(), a = A && A[g];
+    if (!a) return null;
     var s22 = a.v22 / a.e22 * 100, s26 = a.v26 / a.e26 * 100, t22 = a.c22 / a.el22 * 100, t26 = a.c26 / a.el26 * 100;
-    var ds = s26 - s22, dv = a.v26 - a.v22, dt = t26 - t22;
+    return { a: a, s22: s22, s26: s26, t22: t22, t26: t26, ds: s26 - s22, dv: a.v26 - a.v22, dt: t26 - t22 };
+  }
+  function ovBlock(g, name) {
+    var o = ovNums(g);
+    if (!o) return '';
+    var a = o.a, s22 = o.s22, s26 = o.s26, t22 = o.t22, t26 = o.t26, ds = o.ds, dv = o.dv, dt = o.dt;
     var row = function (k, v, d, dt2) {
       return '<div class="v75-or"><span class="k">' + k + '</span><span class="v">' + v + '</span>' + (dt2 ? '<span class="d ' + d + '">' + dt2 + '</span>' : '') + '</div>';
     };
@@ -677,7 +683,7 @@
     else {
       u.searchParams.delete('staff');
       var fb = u.searchParams.get('fb');
-      if (fb === 'rk1' || fb === 'rkme') u.searchParams.set('fb', 'sw26'); /* 公開連結不帶內部底色 */
+      if (fb === 'rk1' || fb === 'rkme' || fb === 'visit') u.searchParams.set('fb', 'sw26'); /* 公開連結不帶內部底色（v76：含 visit 多久沒拜訪） */
     }
     return u.toString();
   }
@@ -716,6 +722,9 @@
           var fm = FOC.applied ? FOC.mode : INIT_FOCUS;
           if (fm) url.searchParams.set('focus', fm); else url.searchParams.delete('focus');
           if (STAFF) url.searchParams.set('staff', '1'); else url.searchParams.delete('staff');
+          /* v76：非內部視角時，網址列不保留內部底色（rk1／rkme／visit），退回公開預設 sw26 */
+          var ufb = url.searchParams.get('fb');
+          if (!STAFF && (ufb === 'rk1' || ufb === 'rkme' || ufb === 'visit')) url.searchParams.set('fb', 'sw26');
           u = url.pathname + url.search + url.hash;
         }
       } catch (e) {}
@@ -775,7 +784,9 @@
   window.__v75 = {
     chiefCard: chiefCard, chief: find, isNew: isNew, NEW: Object.keys(NEW),
     STAFF: STAFF, staffFill: staffFill, staffLegend: staffLegend, rankCard: rankCard,
-    lists: lists, agg: agg, setFocus: setFocus, focus: function () { return FOC.mode; }, shareURL: shareURL
+    lists: lists, agg: agg, setFocus: setFocus, focus: function () { return FOC.mode; }, shareURL: shareURL,
+    /* v76：共用格式與數字（列印簡報、拜訪紀錄提示用），不另寫公式 */
+    ovNums: ovNums, foRule: foRule, fmtD: fmtD, f2: f2, fmtN: fmtN, vTxt: vTxt, toast: toast
   };
 
   function rebind() {

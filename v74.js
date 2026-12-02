@@ -7,7 +7,7 @@ var SELF_LABEL = "陳聖文";
    1) window.__v74.section(p)：v61-votes.js 的 swSection 尾端呼叫，回傳卡片 HTML 字串（列表｜曲線）。
       手機會把彈窗 HTML 複製到底部卡 #sbody，所以互動一律用 document 事件委派＋data-* 屬性，從 .v74-card 的 data-k 重新產生內容，不靠閉包。
    2) 里底色 cv26（該議員 2026 得票率，五分位數 5 級，沿用 shareRamp.colors）、cvd（得票率百分點升降，沿用 deltaRamp）。
-      v61-votes.js 的 fillStyle／setLegend 會先問 window.__v74.fill／legend。議員下拉 #fcl（預設本席）。
+      v61-votes.js 的 fillStyle／setLegend 會先問 window.__v74.fill／legend。議員下拉 #fcl（預設 self）。
    3) 分享網址：fb=cv26／cvd 時加 fcl=<2026 號次>。
    數字格式同 v61／v73：得票率兩位小數、票數千分位；升紅（--k-up）降綠（--k-dn）；新進用中性紫。
    沒有任何連外、沒有 3D；prefers-reduced-motion 由 CSS 處理。 */
@@ -95,7 +95,7 @@ var SELF_LABEL = "陳聖文";
   }
 
   /* ---------- 彈窗卡 ---------- */
-  /* 預設曲線選的議員：正在用「依單一當選議員」著色時跟 #fcl，否則本席 */
+  /* 預設曲線選的議員：正在用「依單一當選議員」著色時跟 #fcl，否則 self */
   function defSel() {
     var m = $('fb') ? $('fb').value : '';
     if ((m === 'cv26' || m === 'cvd') && $('fcl') && $('fcl').value !== '') return +$('fcl').value;
@@ -287,7 +287,7 @@ var SELF_LABEL = "陳聖文";
     s += '<line class="gx" x1="' + x0 + '" x2="' + x0 + '" y1="' + T + '" y2="' + yb + '"/><line class="gx" x1="' + x1 + '" x2="' + x1 + '" y1="' + T + '" y2="' + yb + '"/>' +
       '<text class="yr" x="' + x0 + '" y="' + (H - 5) + '">2022</text><text class="yr" x="' + x1 + '" y="' + (H - 5) + '">2026</text>' +
       '<text class="ti" x="2" y="9">本里得票率（%）</text>';
-    /* 右側標籤：先試全部避讓（最小間距 ≈ 字高 9，擠時 8）；仍放不下 → 只標選中、本席與本里前 3 名，其餘 hover／選中才顯示（原位） */
+    /* 右側標籤：先試全部避讓（最小間距 ≈ 字高 9，擠時 8）；仍放不下 → 只標選中、self 與本里前 3 名，其餘 hover／選中才顯示（原位） */
     var LB = {}, all = cs.map(function (o) { return { o: o, want: y(o.s26) }; });
     if (!spread(all, T + 2, yb + 2, 9) && !spread(all, T + 2, yb + 2, 8)) {
       var keep = all.filter(function (it, k) { return it.o.i === st.hi || CV.cands[it.o.i].self || cs.indexOf(it.o) < 3; });

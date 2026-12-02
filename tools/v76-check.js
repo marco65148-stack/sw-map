@@ -80,12 +80,23 @@ ok(!fleet.length, '仍有車隊 GPX：' + fleet.join('、'));
 console.log('[4] sw.js PRE／index.html');
 const sw = rd('sw.js');
 const vm = /const V='([^']+)'/.exec(sw);
-ok(vm && vm[1] === 'sw-map-v76', "快取名不是 'sw-map-v76'");
+ok(vm && vm[1] === 'sw-map-v76a', "快取名不是 'sw-map-v76a'");
 const pm = /const PRE=\[([^\]]*)\]/.exec(sw);
 ok(pm, '找不到 PRE');
 const PRE = pm ? pm[1].split(',').map((x) => x.trim().replace(/^'|'$/g, '')).filter(Boolean) : [];
 PRE.forEach((f) => { if (f !== './') ok(fs.existsSync(path.join(root, f)), 'PRE 內檔案不存在：' + f); });
 ['v76.js', 'v76.css', 'achievements.json'].forEach((f) => ok(PRE.includes(f), 'PRE 缺 ' + f));
+/* 介面不得再出現維護說明或空狀態文案（說明改只在 README） */
+;(function () {
+  const help = String.fromCharCode(0x7dad, 0x8b77, 0x683c, 0x5f0f);
+  const empty = String.fromCharCode(0x5c1a, 0x5f85, 0x532f, 0x5165, 0x5df2, 0x516c, 0x958b, 0x653f, 0x7e3e);
+  ['v76.js', 'v76.css', 'index.html'].forEach((f) => {
+    const t = rd(f);
+    ok(!t.includes(help), f + ' 仍有介面維護說明');
+    ok(!t.includes(empty), f + ' 仍有空狀態文案');
+  });
+})();
+
 console.log('  PRE ' + PRE.length + ' 項');
 const html = rd('index.html');
 const refs = [];

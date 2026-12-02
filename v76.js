@@ -4,9 +4,10 @@
 
    1) 服務成果（achievements.json）
       - 只放「已公開（新聞稿／臉書）且已完工」的項目，每筆都要有公開貼文連結；格式見 README.md。
-      - 讀取失敗或格式錯 → 視為無資料（面板顯示空狀態，不寫 console）。每筆做基本驗證：url 必須 https、
+      - 讀取失敗或格式錯 → 視為無資料（不寫 console）。每筆做基本驗證：url 必須 https、
         cat 不在清單內改為「其他」、其他欄位不合格 → 略過該筆。lat／lng 省略時用該里里界 bounds 中心。
-      - 面板開關 #fach（記在 localStorage swV76ach）；開啟且有資料 → 地圖標記＋點里彈窗「服務成果（N）」區塊。
+      - 有效項目為 0 時，面板「服務成果」區塊與開關整個隱藏（不留空狀態、不顯示維護說明；格式見 README.md）。
+      - 有效項目 > 0 時才顯示面板開關 #fach（記在 localStorage swV76ach）；開啟 → 地圖標記＋點里彈窗「服務成果（N）」區塊。
       - QA：網址 achsrc=xxx.json（只允許同源、檔名 ^[\w-]+\.json$）改讀其他檔。
    2) 內部拜訪紀錄（只在網址 staff=1）
       - 公開版完全不插入任何拜訪相關 DOM，也不讀寫拜訪 localStorage。
@@ -134,7 +135,7 @@
         ACH.skip = o.skip;
         ACH.state = o.items.length ? 'ok' : 'empty';
       }, function (e) {
-        /* 讀取失敗或 JSON 錯：視為空（不寫 console，畫面上用空狀態＋小字說明） */
+        /* 讀取失敗或 JSON 錯：視為空（不寫 console，面板整個隱藏） */
         ACH.items = [];
         ACH.state = 'error';
         ACH.err = String(e && e.message || e);
@@ -189,39 +190,26 @@
           '<div>' + esc(x.summary) + ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener">查看公開貼文</a></div></li>';
       }).join('') + '</ul></div>';
   }
-  var FMT_HELP = '<details class="v76-fmt"><summary>維護格式</summary><div>' +
-    '<p>編輯站上 <code>achievements.json</code> 的 <code>items</code> 陣列，每筆一個物件：</p><dl>' +
-    '<dt>id</dt><dd>唯一代碼，英數字（例 a001）</dd>' +
-    '<dt>d</dt><dd>「大安」或「文山」</dd>' +
-    '<dt>li</dt><dd>里名（含「里」字）</dd>' +
-    '<dt>title</dt><dd>標題</dd>' +
-    '<dt>summary</dt><dd>一句話成果</dd>' +
-    '<dt>done</dt><dd>完工年月 YYYY-MM</dd>' +
-    '<dt>cat</dt><dd>路平／公園／人行道／交通／其他</dd>' +
-    '<dt>url</dt><dd>公開貼文連結（必須 https）</dd>' +
-    '<dt>lat、lng</dt><dd>可省略；省略時標在該里中心</dd></dl>' +
-    '<p>只放已公開且已完工的項目。完整範例見 README。</p></div></details>';
   function renderAchPanel() {
     var box = $('v76-ach');
     if (!box) return;
     var st = box.querySelector('.v76-ast');
-    if (!st) return;
     var cb = $('fach');
     if (cb) cb.checked = achOn();
-    var h;
-    if (ACH.state === 'loading') h = '<div class="v76-amsg">讀取中…</div>';
-    else if (ACH.state === 'ok') {
-      var nd = ACH.items.filter(function (x) { return x.d === '大安'; }).length;
-      h = '<div class="v76-amsg">已公開完工 ' + ACH.items.length + ' 項（大安 ' + nd + '、文山 ' + (ACH.items.length - nd) + '）' +
-        (ACH.skip ? '<small>另有 ' + ACH.skip + ' 筆格式不符已略過</small>' : '') + '</div>' +
-        '<div class="v76-alg">' + CATS.map(function (c) { return '<span><i class="v76-am sm c-' + CAT_CLS[c] + '"><i class="ico v76-i-' + CAT_CLS[c] + '" aria-hidden="true"></i></i>' + c + '</span>'; }).join('') + '</div>';
-    } else {
-      h = '<div class="v76-amsg v76-empty">尚待匯入已公開政績' +
-        (ACH.state === 'error' ? '<small>（成果資料檔讀取失敗，視為無資料）</small>' : ACH.skip ? '<small>（' + ACH.skip + ' 筆格式不符已略過）</small>' : '') + '</div>' + FMT_HELP;
+    /* 只有有效項目 > 0 才顯示整個區塊與開關；空／讀取失敗／載入中都不留空狀態或維護說明 */
+    if (ACH.state !== 'ok' || !ACH.items.length) {
+      box.hidden = true;
+      box.setAttribute('aria-hidden', 'true');
+      if (st) st.innerHTML = '';
+      return;
     }
-    var keepOpen = box.querySelector('.v76-fmt[open]');
-    st.innerHTML = h;
-    if (keepOpen && st.querySelector('.v76-fmt')) st.querySelector('.v76-fmt').open = true;
+    box.hidden = false;
+    box.removeAttribute('aria-hidden');
+    if (!st) return;
+    var nd = ACH.items.filter(function (x) { return x.d === '大安'; }).length;
+    st.innerHTML = '<div class="v76-amsg">已公開完工 ' + ACH.items.length + ' 項（大安 ' + nd + '、文山 ' + (ACH.items.length - nd) + '）' +
+      (ACH.skip ? '<small>另有 ' + ACH.skip + ' 筆格式不符已略過</small>' : '') + '</div>' +
+      '<div class="v76-alg">' + CATS.map(function (c) { return '<span><i class="v76-am sm c-' + CAT_CLS[c] + '"><i class="ico v76-i-' + CAT_CLS[c] + '" aria-hidden="true"></i></i>' + c + '</span>'; }).join('') + '</div>';
   }
 
   /* =====================================================================
@@ -526,7 +514,7 @@
     fo.insertAdjacentHTML('afterend',
       '<div class="sec v76-prw" id="v76-prw"><button type="button" id="v76-prb" class="v76-pb"><i class="ico i-list" aria-hidden="true"></i>列印本區焦點（A4）</button>' +
       '<small>大安、文山各一頁：總覽、高票但掉票、低基期暴漲（含里長電話）</small></div>' +
-      '<div class="sec v76-ach-p" id="v76-ach" role="region" aria-label="服務成果">' +
+      '<div class="sec v76-ach-p" id="v76-ach" role="region" aria-label="服務成果" hidden>' +
       '<label class="v71-tg"><input type="checkbox" id="fach"><span class="sw" aria-hidden="true"></span><span class="tx">服務成果<small>已公開、已完工的項目（地圖標記＋點里彈窗）</small></span></label>' +
       '<div class="v76-ast" role="status"></div></div>');
     var cb = $('fach');

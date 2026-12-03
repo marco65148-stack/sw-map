@@ -17,3 +17,8 @@
 - `sw.js` 快取改名 `sw-map-v77`，PRE 加入 `v77.css`；`index.html` 在 `v76.css` 之後載入。
 - `tools/v77-check.js`：快取名、禁止字、空的服務成果、四指標真實加總、彈窗／總覽接線。
 - 不改資料檔（`sw-votes.json`、`achievements.json` 的 `items` 仍為空陣列）。
+
+## 4. v77-polish（視覺 restyle，快取 sw-map-v77-polish）
+- 新增 `v77-polish.css`（在 `v77.css` 之後載入）：去螢光青霓虹與發光，改為鋼青訊號色與帶色相的墨色／紙白；內層卡片改淺底井、不套框；中文標籤字距收回；比較數字用 tabular-nums。深淺模式都沿用既有 `body.light` 切換。
+- 不改資料檔、公式、DOM 結構與公開文案。v77 四指標大字層級維持。地圖里名不加數字。
+- `sw.js` 快取改名 `sw-map-v77-polish`，PRE 加入新樣式；`tools/v77-check.js` 同步檢查載入順序。

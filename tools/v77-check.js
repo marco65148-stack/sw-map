@@ -1,5 +1,6 @@
 /* v77：靜態檢查（唯讀，不寫任何檔、不連外）。用法：node tools/v77-check.js
-   1) sw.js：快取名 sw-map-v77、PRE 檔案都存在且含 v77.css；index.html 引用的本地 js／css 都存在，v77.css 在 v76.css 之後
+   1) sw.js：快取名 sw-map-v77-polish、PRE 檔案都存在且含 v77.css／v77-polish.css；index.html 引用的本地 js／css 都存在，
+      v77.css 在 v76.css 之後、v77-polish.css 在 v77.css 之後且為最後一個樣式檔
    2) 全 repo（.git 除外）禁止字 0 命中；候選人本名只在允許清單內；禁止字用碼位組字，原始碼本身不出現
    3) achievements.json 仍是 items: []
    4) 前端原始碼（*.js／*.css／index.html）不含介面維護說明文案
@@ -18,12 +19,12 @@ const cc = (...a) => String.fromCharCode(...a);
 console.log('[1] sw.js PRE／index.html');
 const sw = rd('sw.js');
 const vm = /const V='([^']+)'/.exec(sw);
-ok(vm && vm[1] === 'sw-map-v77', "快取名不是 'sw-map-v77'");
+ok(vm && vm[1] === 'sw-map-v77-polish', "快取名不是 'sw-map-v77-polish'");
 const pm = /const PRE=\[([^\]]*)\]/.exec(sw);
 ok(pm, '找不到 PRE');
 const PRE = pm ? pm[1].split(',').map((x) => x.trim().replace(/^'|'$/g, '')).filter(Boolean) : [];
 PRE.forEach((f) => { if (f !== './') ok(fs.existsSync(path.join(root, f)), 'PRE 內檔案不存在：' + f); });
-['v77.css', 'v76.js', 'v76.css', 'v75.js', 'v75.css', 'v61-votes.js', 'achievements.json'].forEach((f) => ok(PRE.includes(f), 'PRE 缺 ' + f));
+['v77-polish.css', 'v77.css', 'v76.js', 'v76.css', 'v75.js', 'v75.css', 'v61-votes.js', 'achievements.json'].forEach((f) => ok(PRE.includes(f), 'PRE 缺 ' + f));
 console.log('  快取 ' + (vm && vm[1]) + '，PRE ' + PRE.length + ' 項');
 const html = rd('index.html');
 const refs = [];
@@ -31,6 +32,9 @@ html.replace(/<(?:script|link)[^>]+(?:src|href)="([^"]+\.(?:js|css))"/g, (m, u) 
 refs.forEach((f) => ok(fs.existsSync(path.join(root, f)), 'index.html 引用的檔案不存在：' + f));
 ok(refs.includes('v77.css'), 'index.html 未載入 v77.css');
 ok(refs.indexOf('v77.css') > refs.indexOf('v76.css'), 'v77.css 應在 v76.css 之後載入');
+ok(refs.includes('v77-polish.css'), 'index.html 未載入 v77-polish.css');
+ok(refs.indexOf('v77-polish.css') > refs.indexOf('v77.css'), 'v77-polish.css 應在 v77.css 之後載入');
+ok(refs.filter((f) => /\.css$/.test(f)).pop() === 'v77-polish.css', 'v77-polish.css 應是最後載入的樣式檔');
 
 /* ---------- 2) 禁止字 ---------- */
 console.log('[2] 禁止字掃描');
@@ -55,7 +59,7 @@ files.forEach((f) => {
     note(f + ' 含候選人本名（允許清單外，請人工確認）');
   }
 });
-['v77.css', 'v75.js', 'tools/v77-check.js'].forEach((f) => ok(!rd(f).includes(NAME), f + ' 不應新增候選人本名'));
+['v77.css', 'v77-polish.css', 'v75.js', 'tools/v77-check.js'].forEach((f) => ok(!rd(f).includes(NAME), f + ' 不應新增候選人本名'));
 console.log('  掃描 ' + files.length + ' 個文字檔，禁止字 ' + hit + ' 處');
 
 /* ---------- 3) achievements.json ---------- */

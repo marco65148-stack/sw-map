@@ -1,0 +1,249 @@
+/* =====================================================================
+   v77-polish — Hallmark restyle
+   built: the project · redesign: restyle · scope: app
+   date: 2026-12-04（台北）
+   ---------------------------------------------------------------------
+   Material：既有真實開票數字與里長聯絡（不新造數字、引言、logo）
+   Audience：民眾與幕僚掃讀地圖
+   Use     ：點里看四指標（得票率／得票數／投票率／總投票）、看總覽與經營焦點
+   Tone    ：utilitarian civic（克制、耐看、像公務／編輯工具）
+   ---------------------------------------------------------------------
+   Critique（改前）
+   - 深色大量螢光青（#00e5ff／#67e8f9）＋紫：描邊、glow box-shadow、text-shadow、drop-shadow
+     疊在面板、搜尋列、工具列、選中里、曲線圖，數字反而不是視覺重心。
+   - 卡片套卡片：總覽外框（.v75-ob.all）裡再放有框的 2×2 格；彈窗年份格、投票率卡、
+     曲線圖卡、里長卡各自外框＋底色。
+   - 中文小標題字距被拉開（1–1.6px），讀起來像 HUD 而非公務表單。
+   - 面板四角 L 形角標、頂部漸層高光、遙測膠囊呼吸點等裝飾持續吸引注意。
+   做法（只改視覺系統，DOM／順序／文案／公式一律不動）
+   - Token：沿用 --tx --mu --ac --gl --gl2 --bd --in --k-* 等名字改值；新增 --hm-*（井、浮層、填色）。
+   - 深色＝帶藍灰色相的墨色（非純黑），浮層比畫布略亮；淺色＝紙白。
+   - 單一訊號色：鋼青（深 #94b4cc／淺 #2c5878），實心填色 #4d7391／#2c5878 配白字。
+   - 升紅降綠（--k-up／--k-dn）保留語意，只微調深色對比。
+   - 內層卡片一律「淺底井、無外框、無陰影」；浮在地圖上的元件才用髮絲線＋淡陰影。
+   - 圓角三階 6／8／12；比較數字 tabular-nums；focus-visible 立即出現（不做動畫）。
+   ---------------------------------------------------------------------
+   Waive（全幅地圖 app，非行銷頁）
+   - Floor 4／12–14：html,body,#map{height:100%} 全幅 Leaflet，不加置中容器、不設最大寬。
+   - 無行銷 hero、無 section opening、無 80 字預算（介面文案沿用既有，不改寫）。
+   - UI 主字體維持繁中棧 var(--sans)（Noto Sans TC／PingFang TC／Microsoft JhengHei），
+     不換無中文的西文網字；數字沿用 var(--mono) 當 outlier。
+   ---------------------------------------------------------------------
+   權重慣例：舊檔大量 !important，這裡用 `html:root body` 前綴（+0,1,2）壓過
+   `body:not(.light) X`／`body.light X`；舊規則有 !important 的屬性才加 !important。
+   ===================================================================== */
+
+/* ================= 0) Token ================= */
+:root,body{
+ --tx:#e4e8ec;--mu:#9ba6b2;
+ --ac:#94b4cc;--ac2:#94b4cc;
+ --gl:rgba(24,29,36,.94);--gl2:#1b2129;--bd:rgba(214,222,230,.16);--in:rgba(255,255,255,.05);
+ --k-line:rgba(214,222,230,.09);--k-line2:rgba(214,222,230,.16);
+ --k-glass:rgba(24,29,36,.95);
+ --k-sh:0 6px 20px rgba(0,0,0,.28);
+ --k-spec:none;
+ --k-on:rgba(148,180,204,.13);--k-onb:rgba(148,180,204,.55);
+ --k-up:#f28b82;--k-dn:#7dd3a0;
+ --k-tg:#4d7391;
+ /* v69／v70／v72 遺留裝飾 token：中和成線色或透明 */
+ --hl:rgba(214,222,230,.16);--hl2:rgba(214,222,230,.16);
+ --cn:none;--grid:none;
+ --glb:rgba(24,29,36,.95);
+ --v7c:var(--k-line2);--v7v:var(--k-line2);--v7bd:rgba(214,222,230,.16);
+ --v7line:linear-gradient(transparent,transparent);--v7glint:linear-gradient(transparent,transparent);
+ --v7sh:0 6px 20px rgba(0,0,0,.28);
+ --dcglow:0 6px 20px rgba(0,0,0,.28);--dcnum:var(--tx);
+ --v72a:rgba(148,180,204,.55);--v72b:rgba(214,222,230,.3);--v72g:transparent;--v72s:148,180,204;
+ /* Hallmark 新增 */
+ --hm-canvas:#11151a;
+ --hm-well:rgba(255,255,255,.04);       /* 內層卡片：比浮層略亮，不挖洞 */
+ --hm-well-2:rgba(255,255,255,.07);     /* 2026 主格 */
+ --hm-raised:rgba(255,255,255,.09);     /* 分段鈕指示塊 */
+ --hm-float:rgba(24,29,36,.92);         /* 地圖上的浮層（搜尋、膠囊、工具） */
+ --hm-float-sh:0 4px 14px rgba(0,0,0,.28);
+ --hm-tip:#181d24;
+ --hm-fill:#4d7391;--hm-on-fill:#fff;   /* 實心訊號色（白字 ≥ 4.5:1） */
+ --hm-halo:rgba(17,21,26,.92);          /* SVG 數字描邊、里名描邊 */
+ --hm-r1:6px;--hm-r2:8px;--hm-r3:12px;
+ --hm-ease:cubic-bezier(.2,.7,.2,1)
+}
+html body.light{
+ --tx:#1b2128;--mu:#586470;
+ --ac:#2c5878;--ac2:#2c5878;
+ --gl:rgba(255,255,255,.97);--gl2:#fff;--bd:rgba(22,30,38,.14);--in:#f1f3f5;
+ --k-line:rgba(22,30,38,.08);--k-line2:rgba(22,30,38,.14);
+ --k-glass:rgba(255,255,255,.98);
+ --k-sh:0 2px 10px rgba(22,30,38,.08);
+ --k-on:rgba(44,88,120,.08);--k-onb:rgba(44,88,120,.5);
+ --k-up:#c62828;--k-dn:#2e7d32;
+ --k-tg:#2c5878;
+ --hl:rgba(22,30,38,.14);--hl2:rgba(22,30,38,.14);
+ --glb:#fff;--v7bd:rgba(22,30,38,.14);--v7sh:0 2px 10px rgba(22,30,38,.08);--dcglow:0 2px 10px rgba(22,30,38,.08);
+ --v72a:rgba(44,88,120,.6);--v72b:rgba(22,30,38,.3);--v72s:44,88,120;
+ --hm-canvas:#eef0f2;
+ --hm-well:#f4f6f7;--hm-well-2:#eceff2;--hm-raised:#fff;
+ --hm-float:rgba(255,255,255,.96);--hm-float-sh:0 1px 6px rgba(22,30,38,.08);
+ --hm-tip:#fff;
+ --hm-fill:#2c5878;--hm-on-fill:#fff;
+ --hm-halo:rgba(255,255,255,.95)
+}
+
+/* ================= 1) 浮層表面：面板、彈窗、手機底部卡 ================= */
+/* 拿掉 v72 四角 L 角標、v71 頂部漸層高光；只留髮絲線＋淡陰影 */
+html:root body :is(.leaflet-popup-content-wrapper,#sheet,#panel,#sr,#tdtl,#tdlist){
+ background:var(--k-glass)!important;border:1px solid var(--k-line2)!important;box-shadow:var(--k-sh)!important;
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html:root body :is(.leaflet-popup-content-wrapper,#sheet,#panel,#sr,#tdtl,#tdlist):before{background:none!important;box-shadow:none!important}
+html:root body .leaflet-popup-content-wrapper{border-radius:var(--hm-r3)}
+html:root body #panel{border-radius:var(--hm-r3)}
+html:root body .leaflet-popup-tip{background:var(--hm-tip)!important;border:1px solid var(--k-line2)}
+@media (max-width:700px){
+ html:root body #panel{border-radius:16px 16px 0 0}
+ html:root body #sheet{box-shadow:0 -1px 0 var(--k-line2),0 -8px 24px rgba(0,0,0,.22)!important;border-bottom:0!important}
+ html:root body.light #sheet{box-shadow:0 -1px 0 var(--k-line2),0 -6px 18px rgba(22,30,38,.08)!important}
+}
+html:root body #hudf .c{color:var(--k-line2);filter:none}
+
+/* ================= 2) 浮在地圖上的小元件：搜尋列、膠囊列、工具列、計數、遙測膠囊 ================= */
+html:root body :is(#sq,#chips,#tools button,#hud,#hudc,#tip,#tipq,#tdlb,#toast,#swtoast,#v72tm){
+ background:var(--hm-float)!important;border:1px solid var(--k-line2)!important;box-shadow:var(--hm-float-sh)!important;
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html:root body .leaflet-bar,html:root body .leaflet-control-layers{border-color:var(--k-line2)!important;box-shadow:var(--hm-float-sh)!important}
+
+/* 搜尋列：focus 用清楚的實線框，不發光、不動畫 */
+html:root body #sq{transition:none}
+html:root body #sq:focus{border-color:var(--ac)!important;box-shadow:0 0 0 1px var(--ac),var(--hm-float-sh)!important;outline:none}
+html:root body #srch #sr div.ask-c:not(.info):hover,html:root body #srch #sr div.ask-c:not(.info).on{background-color:var(--k-on)}
+
+/* 膠囊列：狀態點不發光 */
+html:root body #chips #chip-cv.on .dot{background:var(--ac);box-shadow:none}
+html:root body #chips button{transition:background-color .12s var(--hm-ease),color .12s var(--hm-ease)}
+html:root body #hud .hc:before,html:root body #hudc .dot{background:var(--ac);box-shadow:none}
+
+/* 右側工具列：hover 只換框色；on 用訊號色字＋淺底 */
+html:root body #tools button{transition:border-color .12s var(--hm-ease),background-color .12s var(--hm-ease)}
+html:root body #tools button:hover{border-color:var(--k-onb)!important;box-shadow:var(--hm-float-sh)!important}
+html:root body #tools button.on,html:root body #panel:not(.collapsed)~#tools #bpn{border-color:var(--k-onb)!important;color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 12%,var(--hm-float))!important}
+html:root body #tools #bloc.on,html:root body #tools #bnorth.head{background:var(--hm-fill)!important;color:var(--hm-on-fill)!important;border-color:var(--hm-fill)!important}
+
+/* 遙測膠囊：拿掉四角色塊與呼吸點，字距收回 */
+html:root body #v72tm .lv{color:var(--ac);letter-spacing:.04em}
+html:root body #v72tm .lv i:after{animation:none;display:none}
+html:root body #v72tm b{font-variant-numeric:tabular-nums lining-nums}
+
+/* 手機：總覽膠囊「總覽 得票率 4.21%」與展開卡 */
+@media (max-width:700px){
+ html:root body #v75-ovb{background:var(--hm-float);border:1px solid var(--k-line2);box-shadow:var(--hm-float-sh);border-radius:var(--hm-r3)}
+ html:root body #v75-ovb small{color:var(--tx);font-variant-numeric:tabular-nums lining-nums}
+}
+html:root body #v75-ovc{background:var(--k-glass);border:1px solid var(--k-line2);box-shadow:var(--k-sh);border-radius:var(--hm-r3)}
+
+/* ================= 3) 字距：中文標題與標籤不拉開 ================= */
+html:root body :is(#panel h3,#panel .sec>b,.swv-pop .swv-h,.pp-h,.dc .dc-li,.v74-h,.v71-fl,.v71-src summary,#chips button,#sq,.v75-new,.v75-sb,#tip){letter-spacing:0}
+html:root body #panel .sec>b{color:var(--mu)}
+html:root body #panel .sec>b:before,html:root body .swv-pop .swv-h:before{background:var(--k-line2)!important;opacity:1}
+
+/* ================= 4) 面板控件：分段鈕、下拉、篩選／焦點鈕、算法折疊 ================= */
+html:root body .v71-seg .ind{background:var(--hm-raised);box-shadow:0 0 0 1px var(--k-line2)}
+html:root body #panel .v71-ddb:hover{border-color:var(--k-onb)!important}
+html:root body #panel button:hover{box-shadow:none}
+
+/* 焦點分段鈕與總覽篩選鈕（.on 的升紅降綠語意規則權重較高，不受影響） */
+html body #panel .v75-fseg button.on,html body #panel .v75-oact button.on,html body #v75-ovc .v75-oact button.on{
+ border-color:var(--k-onb)!important;background:var(--k-on)!important;color:var(--tx)!important}
+html body.light #panel .v75-fseg button.on,html body.light #panel .v75-oact button.on,html body.light #v75-ovc .v75-oact button.on{
+ border-color:var(--k-onb)!important;background:var(--k-on)!important}
+html body #panel :is(.v75-fseg,.v75-oact) button,html body #v75-ovc .v75-oact button{transition:background-color .12s var(--hm-ease),border-color .12s var(--hm-ease)}
+
+/* 總覽：拿掉外框，讓 2×2 主數字格成為唯一的一層卡片 */
+html:root body .v75-ob,html:root body .v75-ob.all{padding:0;margin-bottom:12px;border:0;border-radius:0;background:none}
+html:root body .v75-ob+.v75-ob{padding-top:12px;border-top:1px solid var(--k-line)}
+html:root body .v77-kc{border-color:transparent;background:var(--hm-well);border-radius:var(--hm-r2)}
+html:root body .v77-alg .v75-onote{background:var(--hm-well);border-radius:var(--hm-r2)}
+html:root body :is(.v75-flist,.v75-rk,#v75-ovb,.v77-dl,.v77-kg){font-variant-numeric:tabular-nums lining-nums}
+
+/* ================= 5) 點里彈窗與手機 #sheet ================= */
+/* 年份格：2022＝淺井；2026＝較深的井＋訊號色髮絲線（只用 border，不加陰影）。字級沿用 v77。 */
+html:root body .v73-rd .swv-yr.y2022{border-color:transparent!important;background:var(--hm-well)!important;border-radius:var(--hm-r2)!important}
+html:root body .v71-rd .swv-yr.kp-hero{border-color:color-mix(in srgb,var(--ac) 38%,transparent)!important;background:var(--hm-well-2)!important;box-shadow:none!important;border-radius:var(--hm-r2)!important}
+html:root body .v71-rd .swv-yr.kp-hero .pc{color:var(--tx);text-shadow:none}
+html:root body .swv-yr.y2026 .pc{text-shadow:none}
+html:root body :is(.v71-rd .swv-yr .pc,.v73-rd .swv-yr .pc,.swv-yr .vn,.kp-b,.v74-pc,.v74-num,.v74-pp,.v74-rd){font-variant-numeric:tabular-nums lining-nums}
+
+/* 投票率／總投票卡、ABC、里長聯絡卡：淺井、無外框 */
+html:root body .v77-tc{border-color:transparent;background:var(--hm-well);border-radius:var(--hm-r2)}
+html:root body .kp-abc{border-color:transparent;background:var(--hm-well);border-radius:var(--hm-r2)}
+html:root body .v75-chief{border-color:transparent;background:var(--hm-well);border-radius:var(--hm-r2)}
+html:root body .v75-chief a.v75-tel{background:var(--hm-fill);border-color:var(--hm-fill);color:var(--hm-on-fill)!important}
+html:root body .v75-chief a.v75-tel:hover{background:color-mix(in srgb,var(--hm-fill) 88%,#000)}
+html:root body .v75-chief :is(a.v75-tel,a.v75-nav){border-radius:var(--hm-r2);transition:background-color .12s var(--hm-ease)}
+html:root body .v75-new{color:var(--ac);background:var(--k-on);border-color:var(--k-onb)}
+
+/* ABC 分級徽章：A＝訊號色、B＝正文色、C＝次要色；不再用青／紫 */
+html:root body .v72-gr.gA{color:var(--ac);border-color:var(--k-onb);background:var(--k-on)}
+html:root body .v72-gr.gB{color:var(--tx);border-color:var(--k-line2);background:var(--hm-well);--g3:var(--k-line2)}
+html:root body .v72-gr.gC{color:var(--mu);border-color:var(--k-line2);background:transparent;--g2:var(--k-line2);--g3:var(--k-line2)}
+
+/* 2026 投票率條 */
+html:root body .v71-to i[data-y="26"] s{background:var(--ac)}
+
+/* ================= 6) v73 曲線圖：只改描邊、格線、發光（SVG 與數字不動） ================= */
+html:root body .v73-c{border-color:transparent;background:var(--hm-well);border-radius:var(--hm-r2)}
+html:root body .v73-c:before{display:none}
+html:root body .v73-svg .gx{stroke:color-mix(in srgb,var(--ac) 30%,transparent)}
+html:root body .v73-svg .ln{stroke:var(--ac);filter:none}
+html:root body .v73-svg .s0{stop-color:var(--ac);stop-opacity:.2}
+html:root body .v73-svg .s1{stop-color:var(--ac);stop-opacity:0}
+html:root body .v73-svg .n22{fill:var(--hm-tip);stroke:var(--mu)}
+html:root body .v73-svg .n26{fill:var(--ac);stroke:var(--hm-tip)}
+html:root body .v73-svg .hl{fill:color-mix(in srgb,var(--ac) 14%,transparent);stroke:color-mix(in srgb,var(--ac) 45%,transparent)}
+html:root body .v73-svg .vl{stroke:var(--hm-halo)}
+html:root body .v73-svg .vl.v26{fill:var(--tx)}
+html:root body .v73-lg i{border-top-color:var(--ac)}
+html:root body .v73-lg i.li{box-shadow:none}
+
+/* ================= 7) 地圖：選中／hover 里界、鎖定框、里名（只調可讀性） ================= */
+/* 舊 keyframes 會把 drop-shadow 光暈寫進 filter；同名重定義成無濾鏡 */
+@keyframes v70lock{from,to{filter:none}}
+@keyframes v71lock{from,to{filter:none}}
+@keyframes v72lock{from,to{filter:none}}
+html:root body .leaflet-overlay-pane path.li-hov{stroke:#dfe6ec;stroke-width:2px;filter:none}
+html:root body.light .leaflet-overlay-pane path.li-hov{stroke:var(--ac)}
+html:root body .leaflet-overlay-pane path.li-sel{stroke:#f2f4f6;filter:none;animation:none}
+html:root body .leaflet-overlay-pane path.li-sel.v72-trace{animation:v72trace .55s cubic-bezier(.2,.8,.2,1) 1 both}
+html:root body.light .leaflet-overlay-pane path.li-sel{stroke:#16202a;filter:drop-shadow(0 0 1px #fff)}
+html:root body .v72-lock i{border-color:var(--ac);filter:none}
+
+/* 里名：保留描邊，拿掉大範圍光暈 */
+/* 只換描邊顏色，不動 -webkit-text-stroke-width（v72 依縮放 lz12／lz13 各有寬度） */
+html:root body .leaflet-container .li-lb{color:#e8ecef;-webkit-text-stroke-color:var(--hm-halo);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+html:root body.light .leaflet-container .li-lb{color:#16202a;-webkit-text-stroke-color:var(--hm-halo);text-shadow:0 0 2px #fff}
+html:root body .leaflet-container .li-lb.on{color:#fff}
+html:root body.light .leaflet-container .li-lb.on{color:#0f161d}
+html:root body .leaflet-container .li-lb:is(.on,.hv) .li-name{color:#fff}
+html:root body.light .leaflet-container .li-lb:is(.on,.hv) .li-name{color:var(--ac)}
+html:root body .leaflet-container .li-lb.hv .li-sw b{border-color:var(--ac);color:var(--tx)}
+html:root body .leaflet-container .li-lb.on .li-sw b{background:var(--hm-fill);color:var(--hm-on-fill);border-color:transparent;box-shadow:none}
+
+/* 拜票點、定位點、hover 提示：去螢光光暈 */
+html:root body .cv-mk .hx path{stroke:var(--ac)}
+html:root body .cv-mk.sel .hx{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+html:root body .cv-mk:before,html:root body .cv-mk:after{border-color:color-mix(in srgb,var(--ac) 60%,transparent);box-shadow:none}
+html:root body .me{background:var(--hm-fill);box-shadow:0 0 0 5px color-mix(in srgb,var(--hm-fill) 25%,transparent)}
+html:root body .ping{border-color:var(--ac)}
+html:root body .leaflet-tooltip.tt{border-color:var(--k-line2);box-shadow:var(--hm-float-sh)}
+
+/* ================= 8) focus-visible：立即出現、不做動畫 ================= */
+html:root body :is(#panel,#sheet,#srch,#tools,#chips,.leaflet-popup,#v75-ovm,#v75-ovc) :is(button,a,summary,[tabindex]):focus-visible,
+html:root body #tools button:focus-visible,html:root body #v75-ovb:focus-visible{
+ outline:2px solid var(--ac);outline-offset:2px;transition:none}
+/* 分段鈕在 3px 內距軌道裡，框線往內收，避免壓到相鄰鈕 */
+html:root body #panel .v71-seg button:focus-visible{outline-offset:-2px}
+
+/* ================= 9) 減少動態：關掉裝飾動畫（v73 進場已由 v73.css 處理） ================= */
+@media (prefers-reduced-motion:reduce){
+ html:root body .leaflet-overlay-pane path.li-sel,html:root body .leaflet-overlay-pane path.li-sel.v72-trace{animation:none!important}
+ html:root body :is(.v72-lock>b,.cv-mk:before,.cv-mk:after,.ping,.v71-to s){animation:none!important}
+ html:root body .v71-seg .ind{transition:none}
+ html:root body :is(#chips button,#tools button,#sq,.v75-chief a,#panel .v75-fseg button,#panel .v75-oact button){transition:none!important}
+}

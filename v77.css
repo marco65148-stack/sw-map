@@ -1,0 +1,81 @@
+/* =====================================================================
+   v77：得票率／得票數／投票率／總投票 一眼看懂
+   1) 點里彈窗（v61-votes.js swSection；桌機 popup 與手機 #sheet 共用）
+      .v77-yr（年份格：得票率／得票數「N 票」／灰字「有效票 N」；2026 格內含升降 badge）
+      .v77-to > .v77-tc（2026 投票率、2026 總投票＋升降＋2022 對照），位於年份格正下方、曲線圖之前
+   2) 本選區得票總覽（v75.js ovBlock／ovHTML）
+      全選區 .v77-kg > .v77-kc（2×2 主數字格）＋ .v77-oud（升降里數註腳）
+      大安／文山 .v77-od > .v77-dl > .v77-di（精簡列，2026＋升降）
+      .v77-alg（「算法」<details>，預設收合）
+   升紅 var(--k-up)、降綠 var(--k-dn)（v71.css）；深色／淺色各一套；不改曲線圖、色階、公式。
+   ===================================================================== */
+
+/* ---------- 1) 點里彈窗：年份格 ---------- */
+.v73-rd .swv-yr.v77-yr{column-gap:6px;row-gap:2px}
+.v77-yr .k{margin-right:4px}
+.v77-yr .v77-lb{font-size:11px;line-height:1.2;color:var(--mu)}
+.v77-yr .v77-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;flex-basis:100%;min-width:0;margin-top:2px}
+.v77-yr .v77-v{font:700 15px/1.2 var(--mono);color:var(--tx);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.2px}
+.v77-yr.kp-hero .v77-v{font-size:17px}
+.v77-yr .v77-e{flex-basis:100%;margin-top:1px;font-size:11px;line-height:1.3;color:var(--mu);font-variant-numeric:tabular-nums}
+.v77-yr .kp-b,.v77-tc .kp-b{padding:1px 7px;border-radius:7px;font-size:11px;line-height:1.5;white-space:nowrap}
+
+/* ---------- 1) 點里彈窗：投票率＋總投票 ---------- */
+.v77-to{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.v77-tc{display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:2px 6px;min-width:0;padding:7px 10px 8px;border-radius:10px;border:1px solid var(--k-line2,rgba(148,163,184,.26));background:rgba(148,163,184,.05)}
+.v77-tk{flex-basis:100%;font-size:11px;line-height:1.3;color:var(--mu)}
+.v77-tv{font:600 19px/1.15 var(--mono);letter-spacing:-.4px;color:var(--tx);font-variant-numeric:tabular-nums lining-nums}
+.v77-tp{flex-basis:100%;font-size:11px;line-height:1.3;color:var(--mu);font-variant-numeric:tabular-nums}
+body.light .v77-tc{background:#fff;border-color:rgba(15,23,42,.12)}
+body.light .v77-tv,body.light .v77-yr .v77-v{color:#0f172a}
+@media (max-width:700px){
+ #sbody .v77-tv{font-size:18px}
+}
+@media (max-width:340px){
+ .v77-to{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---------- 2) 本選區得票總覽 ---------- */
+.v77-ob .v75-ot{margin-bottom:5px}
+/* 全選區 2×2 主數字格 */
+.v77-kg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.v77-kc{display:flex;flex-direction:column;min-width:0;padding:6px 8px 7px;border-radius:8px;border:1px solid var(--k-line,rgba(148,163,184,.14));background:rgba(148,163,184,.05);font-variant-numeric:tabular-nums lining-nums}
+.v77-kc .k{font-size:11px;line-height:1.3;color:var(--mu)}
+.v77-kc .v{font:700 17px/1.2 var(--mono);letter-spacing:-.6px;color:var(--tx);white-space:nowrap}
+.v77-kc .d{font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap}
+.v77-kc .p{font-size:10.5px;line-height:1.35;color:var(--mu);white-space:nowrap}
+.v77-oud{margin-top:6px;font-size:11px;color:var(--mu)}
+/* 大安／文山精簡列 */
+.v77-od .v75-ot small{white-space:normal}
+.v77-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;font-size:11.5px;line-height:1.4;font-variant-numeric:tabular-nums lining-nums}
+.v77-di{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px;min-width:0}
+.v77-di .k{font-size:10.5px;color:var(--mu)}
+.v77-di b{font-weight:700;color:var(--tx);white-space:nowrap}
+.v77-di .d{flex-basis:100%;font-size:10.5px;font-weight:600;white-space:nowrap}
+.v77-di .p{flex-basis:100%;font-size:10px;color:var(--mu);white-space:nowrap}
+/* 升紅降綠 */
+.v77-ob .up,.v77-ob .d.up{color:var(--k-up)}
+.v77-ob .dn,.v77-ob .d.dn{color:var(--k-dn)}
+.v77-ob .d.fl{color:var(--mu)}
+body.light .v77-kc{background:#fff;border-color:rgba(15,23,42,.1)}
+body.light .v77-kc .v,body.light .v77-di b{color:#0f172a}
+
+/* 篩選鈕短說明與「算法」折疊 */
+.v77-hint{margin-bottom:4px}
+.v77-alg{margin-top:2px}
+.v77-alg summary{list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:28px;cursor:pointer;font-size:11.5px;color:var(--mu);user-select:none}
+.v77-alg summary::-webkit-details-marker{display:none}
+.v77-alg summary:after{content:'▸';display:inline-block;transition:transform .2s}
+.v77-alg[open] summary:after{transform:rotate(90deg)}
+.v77-alg summary:hover{color:var(--tx)}
+.v77-alg summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
+.v77-alg .v75-onote{padding:6px 8px;border-radius:8px;background:rgba(148,163,184,.08)}
+body.light .v77-alg .v75-onote{background:#f1f5f9;color:#475569}
+
+/* 手機：總覽膠囊「得票率 4.21%」、展開後主數字略大、按鈕觸控 44px（沿用 v75） */
+#v75-ovb .v77-ovk{color:var(--mu);font-weight:500}
+@media (max-width:700px){
+ #v75-ovc .v77-kc .v{font-size:19px}
+ .v77-alg summary{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){.v77-alg summary:after{transition:none}}

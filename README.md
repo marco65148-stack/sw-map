@@ -27,7 +27,8 @@
 | `v76.js` | 服務成果圖層、內部拜訪紀錄、列印 A4 焦點簡報 |
 | `vNN.css` | 各版樣式（依序疊加） |
 | `sweeper/`、`gpx-*里.gpx` | 各里掃街路線資料（保留） |
-| `tools/` | node 唯讀檢查腳本（`node tools/v76-check.js` 等） |
+| `v77.css` | 點里彈窗四指標（得票率／得票數／投票率／總投票）與本選區得票總覽排版 |
+| `tools/` | node 唯讀檢查腳本（`node tools/v77-check.js` 等） |
 | `CHANGES-vNN.md` | 各版改版說明 |
 
 ## achievements.json 維護格式
@@ -67,5 +68,5 @@
 | `lat`、`lng` | 可省略（兩個一起省略）；省略時標在該里里界中心 |
 
 - 不合格的項目在畫面上會被略過（面板顯示略過筆數），不會讓網站出錯。
-- 改完先跑 `node tools/v76-check.js`。
+- 改完先跑 `node tools/v77-check.js`。
 - 測試渲染：可放一個暫時檔（例 `ach-test.json`），開 `?achsrc=ach-test.json`（只接受同源、檔名 `^[\w-]+\.json$`）；測完刪掉暫時檔。

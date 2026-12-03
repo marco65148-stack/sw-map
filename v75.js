@@ -421,33 +421,54 @@
     var o = ovNums(g);
     if (!o) return '';
     var a = o.a, s22 = o.s22, s26 = o.s26, t22 = o.t22, t26 = o.t26, ds = o.ds, dv = o.dv, dt = o.dt;
-    var row = function (k, v, d, dt2) {
-      return '<div class="v75-or"><span class="k">' + k + '</span><span class="v">' + v + '</span>' + (dt2 ? '<span class="d ' + d + '">' + dt2 + '</span>' : '') + '</div>';
-    };
-    return '<div class="v75-ob' + (g === '*' ? ' all' : '') + '" role="group" aria-label="' + esc(name) + '得票總覽">' +
-      '<div class="v75-ot"><b>' + esc(name) + '</b><small>' + a.n + ' 里</small></div>' +
-      row('得票率', f2(s22) + '% → <b>' + f2(s26) + '%</b>', dirC(ds), arw(ds) + ' ' + fmtD(ds) + ' 百分點') +
-      row('得票數', fmtN(a.v22) + ' → <b>' + fmtN(a.v26) + '</b>', dirC(dv), vTxt(dv)) +
-      row('升降里數', '<span class="up">↑ 上升 ' + a.up + ' 里</span>　<span class="dn">↓ 下降 ' + a.dn + ' 里</span>') +
-      row('投票率', f2(t22) + '% → <b>' + f2(t26) + '%</b>', dirC(dt), arw(dt) + ' ' + fmtD(dt) + ' 百分點') +
-      '</div>';
+    /* v77：四個指標（得票率、得票數、投票率、總投票）。總投票＝各里投票數（c 欄，有效票＋無效票）加總，直接用 agg 的 a.c22／a.c26。
+       全選區＝2×2 主數字格（.v77-kg／.v77-kc）；大安、文山＝精簡列（.v77-dl／.v77-di，2026 為主＋升降）。 */
+    var dc = a.c26 - a.c22;
+    var M = [
+      { k: '得票率', v: f2(s26) + '%', p: f2(s22) + '%', c: dirC(ds), d: arw(ds) + ' ' + fmtD(ds) + ' 百分點' },
+      { k: '得票數', v: fmtN(a.v26) + ' 票', p: fmtN(a.v22) + ' 票', c: dirC(dv), d: arw(dv) + ' ' + vTxt(dv) },
+      { k: '投票率', v: f2(t26) + '%', p: f2(t22) + '%', c: dirC(dt), d: arw(dt) + ' ' + fmtD(dt) + ' 百分點' },
+      { k: '總投票', v: fmtN(a.c26) + ' 票', p: fmtN(a.c22) + ' 票', c: dirC(dc), d: arw(dc) + ' ' + vTxt(dc) }
+    ];
+    var ud = '<span class="up">' + a.up + ' 里上升</span>・<span class="dn">' + a.dn + ' 里下降</span>';
+    if (g === '*') {
+      return '<div class="v75-ob all v77-ob" role="group" aria-label="' + esc(name) + '得票總覽">' +
+        '<div class="v75-ot"><b>' + esc(name) + '</b><small>' + a.n + ' 里</small></div>' +
+        '<div class="v77-kg">' + M.map(function (m) {
+          return '<div class="v77-kc"><span class="k">' + m.k + '</span><b class="v">' + m.v + '</b>' +
+            '<span class="d ' + m.c + '">' + m.d + '</span><small class="p">2022 ' + m.p + '</small></div>';
+        }).join('') + '</div>' +
+        '<div class="v77-oud">得票率：' + ud + '</div></div>';
+    }
+    return '<div class="v75-ob v77-ob v77-od" role="group" aria-label="' + esc(name) + '得票總覽">' +
+      '<div class="v75-ot"><b>' + esc(name) + '</b><small>' + a.n + ' 里｜得票率 ' + ud + '</small></div>' +
+      '<div class="v77-dl">' + M.map(function (m) {
+        return '<span class="v77-di"><span class="k">' + m.k + '</span><b>' + m.v + '</b>' +
+          '<span class="d ' + m.c + '">' + m.d + '</span><small class="p">2022 ' + m.p + '</small></span>';
+      }).join('') + '</div></div>';
   }
   function ovHTML() {
     if (!agg()) return '<div class="v75-oh">本選區得票總覽</div><div class="v75-omsg">' + (window.__swv && window.__swv.ready ? '得票資料載入失敗（離線或檔案有問題）' : '得票資料載入中…') + '</div>';
     var F = lists();
     var bt = function (v, txt) { return '<button type="button" class="v75-oa" data-v75-ov="' + v + '" aria-pressed="false">' + txt + '</button>'; };
+    /* v77：長公式收進預設收合的「算法」（<details>）；篩選鈕旁只留一句短說明 */
     return '<div class="v75-oh">本選區得票總覽<small>2022 → 2026</small></div>' +
       ovBlock('*', '全選區') + ovBlock('大安', '大安區') + ovBlock('文山', '文山區') +
       '<div class="v75-oact" role="group" aria-label="一鍵篩選">' + bt('d:大安', '大安') + bt('d:文山', '文山') +
       bt('f:down', '掉票里' + (F ? '（' + F.down.length + '）' : '')) + bt('all', '全部') + '</div>' +
-      '<div class="v75-onote">得票率＝範圍總得票÷範圍總有效票；投票率＝範圍總投票數÷範圍選舉人數（各里加總，不是平均）。「大安／文山」＝行政區篩選並移到該區；「掉票里」＝經營焦點「所有掉票里」。再點一次或點「全部」恢復。</div>';
+      '<div class="v75-onote v77-hint">點一下篩選並移到該範圍，再點一次或「全部」恢復。</div>' +
+      '<details class="v77-alg"><summary>算法</summary><div class="v75-onote">' +
+      '得票率＝範圍總得票÷範圍總有效票。<br>投票率＝範圍總投票數÷範圍選舉人數。<br>' +
+      '總投票數＝範圍各里投票數加總（投票數＝有效票＋無效票）。<br>以上皆為各里加總，不是平均。<br>' +
+      '升降里數依各里 2022 → 2026 得票率比較。<br>' +
+      '「大安／文山」＝行政區篩選並移到該區；「掉票里」＝經營焦點「所有掉票里」。</div></details>';
   }
   function renderOv() {
     var h = ovHTML();
     if ($('v75-ov')) $('v75-ov').innerHTML = h;
     if ($('v75-ovc')) $('v75-ovc').innerHTML = h;
     var a = agg() && agg()['*'];
-    if ($('v75-ovs') && a) $('v75-ovs').textContent = f2(a.v26 / a.e26 * 100) + '%';
+    if ($('v75-ovs') && a) $('v75-ovs').textContent = f2(a.v26 / a.e26 * 100) + '%'; /* v77：「得票率」字樣在按鈕 HTML（.v77-ovk） */
     syncOv();
   }
   function syncOv() {
@@ -497,7 +518,7 @@
     /* 手機：搜尋框下方的「總覽」膠囊（預設收合） */
     document.body.insertAdjacentHTML('beforeend',
       '<div id="v75-ovm"><button type="button" id="v75-ovb" class="glass" aria-expanded="false" aria-controls="v75-ovc">' +
-      '<i class="ico i-list" aria-hidden="true"></i><span>總覽</span><small id="v75-ovs"></small><i class="ico i-chev" aria-hidden="true"></i></button>' +
+      '<i class="ico i-list" aria-hidden="true"></i><span>總覽</span><small class="v77-ovs"><span class="v77-ovk">得票率 </span><span id="v75-ovs"></span></small><i class="ico i-chev" aria-hidden="true"></i></button>' +
       '<div id="v75-ovc" class="glass" role="region" aria-label="本選區得票總覽" hidden></div></div>');
     $('v75-ovb').addEventListener('click', function () { ovOpen($('v75-ovc').hidden); });
     /* 底部卡打開時收起總覽，不擋 #sheet 與 ✕ */

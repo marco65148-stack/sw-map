@@ -178,17 +178,44 @@
     if (!row) {
       return '<div class="swv-pop"><div class="swv-h">市議員得票（第6選舉區）</div><div class="miss">無本里得票資料</div></div>';
     }
-    const tArrow = row.at ? " " + arHTML(row.at) : "";
     /* v69：文字內容與順序同 v61（2022 行、2026 行…），數字只多包 .cu（翻動）與 .swv-yr／.swv-m（得票率細條）。
        v70：改成 KPI 卡結構（文字、數字、順序、公式都不變，只多包 class）：
        2026 那一行是主 KPI（.kp-hero，大號等寬數字）；細條加刻度（.kp-tk，純裝飾）；
        升降兩行包成 badge（.kp-b up／down／flat，顏色同既有箭頭：升紅、降綠）；ABC 與投票率各一列。 */
-    const yr = function (y, s, v, e) {
-      return '<div class="swv-yr y' + y + (y === "2026" ? " kp-hero" : "") + '"><i class="v71-key" aria-hidden="true" style="background:' + shareColor(s) + '"></i><span class="k">' + y + "：</span>" +
-        '<b class="pc"><span class="cu">' + fmtPct(s) + "</span>%</b>　" +
-        '<span class="vn"><span class="cu">' + fmtN(v) + "</span>／" + fmtN(e) + " 有效票</span></div>";
-    };
     const dir = function (a) { return a === "↑" ? "up" : a === "↓" ? "down" : "flat"; };
+    /* v77：年份格改三行——得票率（2026 大號）／得票數（加「票」，獨立放大）／灰色小字「有效票 N」；
+       2026 格內併入得票率、得票數升降 badge（取代 v70 的 .kp-ds 獨立列）。數字、公式、色階都不變。 */
+    const yr = function (y, s, v, e, hero) {
+      return '<div class="swv-yr v77-yr y' + y + (hero ? " kp-hero" : "") + '"><i class="v71-key" aria-hidden="true" style="background:' + shareColor(s) + '"></i><span class="k">' + y + '</span><small class="v77-lb">得票率</small>' +
+        '<span class="v77-l"><b class="pc"><span class="cu">' + fmtPct(s) + "</span>%</b>" +
+        (hero ? '<span class="kp-b ' + dir(row.as) + '">' + shareDeltaText(row) + "</span>" : "") + "</span>" +
+        '<span class="v77-l"><b class="v77-v"><span class="cu">' + fmtN(v) + "</span> 票</b>" +
+        (hero ? '<span class="kp-b ' + dir(row.av) + '">' + voteDeltaText(row) + "</span>" : "") + "</span>" +
+        '<small class="v77-e">有效票 ' + fmtN(e) + "</small></div>";
+    };
+    /* v77：投票率＋總投票（c 欄＝投票數＝有效票＋無效票）拉到年份格正下方 */
+    const ppD = function (d) {
+      const a = d > 0 ? "↑" : d < 0 ? "↓" : "＝";
+      const r = Math.abs(Math.round(d * 100) / 100);
+      const t = d === 0 ? fmtPct(0) : r < 0.01 ? "&lt;0.01" : (d < 0 ? "−" : "+") + fmtPct(Math.abs(d));
+      return { c: dir(a), h: arHTML(a) + " " + t + " 百分點" };
+    };
+    const nD = function (d) {
+      const a = d > 0 ? "↑" : d < 0 ? "↓" : "＝";
+      return { c: dir(a), h: arHTML(a) + " " + (d > 0 ? "+" : d < 0 ? "−" : "") + fmtN(Math.abs(d)) + " 票" };
+    };
+    const tc = function (k, v26, v22, d) {
+      return '<div class="v77-tc"><span class="v77-tk">2026 ' + k + '</span><b class="v77-tv">' + v26 + "</b>" +
+        '<span class="kp-b ' + d.c + '">' + d.h + "</span>" +
+        '<small class="v77-tp">2022 ' + v22 + "</small></div>";
+    };
+    const toBlock = function () {
+      const hasC = typeof row.c22 === "number" && typeof row.c26 === "number";
+      return '<div class="v77-to" role="group" aria-label="投票率與總投票">' +
+        tc("投票率", '<span class="cu">' + fmtPct(row.t26) + "</span>%", fmtPct(row.t22) + "%", ppD(row.t26 - row.t22)) +
+        (hasC ? tc("總投票", '<span class="cu">' + fmtN(row.c26) + "</span> 票", fmtN(row.c22) + " 票", nD(row.c26 - row.c22)) : "") +
+        "</div>";
+    };
     /* v73：拿掉 v71 雙環儀表、v72 啞鈴趨勢（.v72-tr）、得票率細條（.swv-m）與投票率細長條（.v71-to），
        改成兩張 SVG 曲線圖（v73.js 產生、樣式在 v73.css）：得票數｜得票率接在升降 badge 後；投票率接在投票率文字列前。
        2022／2026 讀數列改成左右兩格（.v73-rd）。文字、數字、順序、公式、色階 breaks 都不變。 */
@@ -196,15 +223,14 @@
     return (
       '<div class="swv-pop v73-pop"><div class="swv-h">市議員得票（第6選舉區）</div>' +
       '<div class="v71-rd v73-rd">' +
-      yr("2022", row.s22, row.v22, row.e22) +
-      yr("2026", row.s26, row.v26, row.e26) +
+      yr("2022", row.s22, row.v22, row.e22, false) +
+      yr("2026", row.s26, row.v26, row.e26, true) +
       "</div>" +
-      '<div class="kp-ds"><span class="kp-b ' + dir(row.as) + '">得票率 ' + shareDeltaText(row) + "</span><br>" +
-      '<span class="kp-b ' + dir(row.av) + '">得票數 ' + voteDeltaText(row) + "</span></div>" +
+      toBlock() + /* v77：投票率＋總投票（年份格正下方、曲線圖之前） */
       ch.vote +
       '<div class="kp-abc"><span class="swv-nw">2022 得票率 ABC：' + grade(row.a22) + "（區內第" + row.k22 + '）</span>　<span class="swv-nw">2026 得票率 ABC：' + grade(row.a26) + "（區內第" + row.k26 + "）</span></div>" +
       ch.turn +
-      '<div class="kp-to">投票率：2022 ' + fmtPct(row.t22) + "% → 2026 " + fmtPct(row.t26) + "%" + tArrow + "</div>" +
+      /* v77：投票率圖標題已含升降，不再重複 v61 的 .kp-to 投票率文字列 */
       (STAFF && window.__v75 && window.__v75.rankCard ? window.__v75.rankCard(p) : "") + /* v75：內部視角「本里名次（內部）」卡，放在 v74 議員卡之前；公開版不呼叫 */
       (window.__v74 ? window.__v74.section(p) : "") + "</div>"
     );
